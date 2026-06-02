@@ -580,7 +580,11 @@ $approvedCount= collect([
         }
     }
 
-    if ($request->query('archived') === '1') {
+    $filter = $request->query('filter');
+    if ($filter && in_array($filter, ['pending', 'confirmed', 'rejected'])) {
+        $query->where('statut', $filter);
+        $archived = false;
+    } elseif ($request->query('archived') === '1') {
         $query->where('statut', 'canceled');
         $archived = true;
     } else {
@@ -588,7 +592,25 @@ $approvedCount= collect([
         $archived = false;
     }
 
-    $reservations = $query->orderBy('created_at','desc')->get();
+
+
+    $search = $request->query('search');
+if ($search) {
+    $query->where(function($q) use ($search) {
+        $q->where('nomSalle', 'like', "%{$search}%")
+          ->orWhere('nom_demandeur', 'like', "%{$search}%")
+          ->orWhere('telephone', 'like', "%{$search}%")
+          ->orWhere('email', 'like', "%{$search}%")
+          ->orWhereHas('entreprise', function($q2) use ($search) {
+              $q2->where('nomEntreprise', 'like', "%{$search}%");
+          })
+          ->orWhereHas('association', function($q2) use ($search) {
+              $q2->where('nomAssociation', 'like', "%{$search}%");
+          });
+    });
+}
+
+    $reservations = $query->orderBy('created_at','desc')->paginate(05);
     return view('allReservationsView', compact('reservations', 'archived'));
     }
     public function allUsersView(){

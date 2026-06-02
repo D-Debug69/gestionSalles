@@ -83,26 +83,57 @@
 @include('partials.header', ['title' => 'CBC-Gestion Reservations'])
 
 <main class="content">
+
+  <div class="container py-3">
+    <form method="GET" action="{{ route('allReservationsView') }}" class="mb-3">
+  <div class="input-group">
+    <input
+      type="search"
+      name="search"
+      class="form-control"
+      placeholder="Rechercher par salle, demandeur, email, téléphone..."
+      value="{{ request('search') }}"
+      aria-label="Recherche réservation"
+    />
+    @if(request('filter'))
+      <input type="hidden" name="filter" value="{{ request('filter') }}">
+    @endif
+    @if(request('archived') === '1')
+      <input type="hidden" name="archived" value="1">
+    @endif
+    <button class="btn btn-primary" type="submit">Rechercher</button>
+  </div>
+</form>
+  </div>
+
+
   <!-- le contenu existant de la page -->
-<div class="d-flex justify-content-end mb-4">
-  @if(!empty($archived) && $archived)
-    <a href="{{ route('allReservationsView') }}" class="btn btn-outline-primary">
-      Voir les réservations actives
-    </a>
-  @else
-    <a href="{{ route('allReservationsView', ['archived' => 1]) }}" class="btn btn-outline-secondary">
-      Voir les réservations archivées
-    </a>
-  @endif
+<div class="d-flex justify-content-end gap-2 mb-4 flex-wrap">
+  <a href="{{ route('allReservationsView') }}" class="btn {{ request('filter') ? 'btn-outline-primary' : 'btn-primary' }}">
+    Toutes
+  </a>
+  <a href="{{ route('allReservationsView', ['filter' => 'pending']) }}" class="btn {{ request('filter') === 'pending' ? 'btn-warning' : 'btn-outline-warning' }}">
+    En attente
+  </a>
+  <a href="{{ route('allReservationsView', ['filter' => 'confirmed']) }}" class="btn {{ request('filter') === 'confirmed' ? 'btn-success' : 'btn-outline-success' }}">
+    Acceptées
+  </a>
+  <a href="{{ route('allReservationsView', ['filter' => 'rejected']) }}" class="btn {{ request('filter') === 'rejected' ? 'btn-danger' : 'btn-outline-danger' }}">
+    Rejetées
+  </a>
+  <a href="{{ route('allReservationsView', ['archived' => 1]) }}" class="btn btn-outline-secondary">
+    Archivées
+  </a>
 </div>
 
 @if ($reservations->isEmpty())
+
 <div class="alert alert-info">
   <p>Aucune réservation trouvée.</p>
 </div>
 @else
+<div class="row g-4">
   @foreach($reservations as $r)
-  <div class="col">
     <div class="card card-overview shadow-sm">
       <div class="card-body">
         <h6 class="card-title">R{{ $r->id }}</h6>
@@ -162,8 +193,13 @@
         </div>
       </div>
     </div>
-  </div>
 @endforeach
+</div>
+
+<div class="d-flex justify-content-center mt-5">
+  {{ $reservations->links('pagination::bootstrap-5') }}
+</div>
+
 @endif
 </main>
 
