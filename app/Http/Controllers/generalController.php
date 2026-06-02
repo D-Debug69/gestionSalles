@@ -11,7 +11,10 @@ use App\Models\Salle;
 use App\Models\entreprise;
 use App\Models\association;
 use App\Models\ReservationSalles;
+use App\Mail\ReservationCreated;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -310,6 +313,12 @@ if ($salle) {
 
     } else {
         return redirect()->back()->withErrors(['error' => 'Type de demande non reconnu.']);
+    }
+
+    try {
+        Mail::to('Kouvik440@gmail.com')->send(new ReservationCreated($r));
+    } catch (\Throwable $e) {
+        Log::error('Échec d\'envoi du mail de réservation : ' . $e->getMessage());
     }
 
     return redirect()->back()->with('success', 'Réservation enregistrée avec succès.')->with('otp', $r->otp);
