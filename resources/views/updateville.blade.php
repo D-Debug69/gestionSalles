@@ -129,7 +129,7 @@
 
             <div class="row align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label">Nom de la Salle</label>
+                    <label class="form-label"><strong>Nom de la Salle</strong></label>
                     <input type="text" class="form-control" name="salles[{{ $index }}][nom]" value="{{ $salle->nom }}" required>
                 </div>
                 <div class="col-md-2">
@@ -156,7 +156,7 @@
                     <label class="form-label">Photo</label>
                     <input type="file" class="form-control" name="salles[{{ $index }}][image]" accept="image/*">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-2 mt-4">
                     <button type="button" class="btn btn-danger btn-sm" onclick="removeSalleForm({{ $index }})">Supprimer</button>
                 </div>
             </div>
@@ -165,16 +165,16 @@
   </div>
 
                 <br>
-                <div class="d-flex gap-2">
+                <div class="container py-6">
                   <button type="button" class="btn btn-secondary btn-add-salle" id="addSalleBtn">Ajouter une Salle</button>
                 </div>
                 
             </fieldset>
-            <div class="d-flex gap-2">
+            <div class="container py-6 mt-4">
               <button type="submit" class="btn btn-success btn-edit-salle" id="editSalleBtn">Confirmer la modification</button>
             </div>
             <br>
-            <div class="d-flex gap-2">
+            <div class="container py-6">
                 <a href="{{ route('allSallesView') }}" class="btn btn-secondary">Retour</a>
             </div>
         </form>

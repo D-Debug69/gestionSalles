@@ -395,7 +395,7 @@
             </div>
 
             <div>
-              <label for="documentForceE">Document Force :</label>
+              <label for="documentForceE">Document autorisation des forces de l'ordre :</label>
             <input type="file" name="documentForceE" id="documentForceE" accept="application/pdf" required>
             </div>
 
@@ -557,7 +557,7 @@
             </div>
 
             <div>
-              <label for="documentForceA">Document Force :</label>
+              <label for="documentForceA">Document autorisation des forces de l'ordre :</label>
             <input type="file" name="documentForceA" id="documentForceA" accept="application/pdf" required>
             </div>
 
