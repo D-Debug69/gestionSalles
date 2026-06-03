@@ -314,11 +314,13 @@
       </div>
       <div class="modal-body">
         <div id="salleDetails" class="mb-3"></div>
+
+          <a id="reserveLink" href="#" class="btn btn-primary">Réserver</a>
+
         <hr>
         <div id="salleCalendar"></div>
       </div>
       <div class="modal-footer">
-        <a id="reserveLink" href="#" class="btn btn-primary">Réserver</a>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
       </div>
     </div>

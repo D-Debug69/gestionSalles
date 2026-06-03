@@ -365,6 +365,14 @@
               @endif
             </div>
 
+            <div class="col-12">
+              <label for="details" class="form-label">Motif de la réservation</label>
+              <input type="text" name="details" id="details" required class="form-control {{ $errors->has('details') ? 'is-invalid' : '' }}" value="{{ old('details') }}" placeholder="Demande de ....">
+              @if($errors->has('details'))
+                <div class="invalid-feedback">{{ $errors->first('details') }}</div>
+              @endif
+            </div>
+
             <div class="col-md-6">
               <label for="reservation_date" class="form-label">Date souhaitée</label>
                 <input type="date" name="reservation_date" id="reservation_date" class="form-control {{ $errors->has('reservation_date') ? 'is-invalid' : '' }}" value="{{ old('reservation_date') }}" min="{{ now()->addDays(7)->format('Y-m-d') }}"required>
@@ -516,6 +524,14 @@
               <input type="text" name="adressePostaleA" id="adressePostaleA" required class="form-control {{ $errors->has('adressePostaleA') ? 'is-invalid' : '' }}" value="{{ old('adressePostaleA') }}" placeholder="BP / Boîte postale">
               @if($errors->has('adressePostaleA'))
                 <div class="invalid-feedback">{{ $errors->first('adressePostaleA') }}</div>
+              @endif
+            </div>
+
+            <div class="col-12">
+              <label for="details" class="form-label">Motif de la réservation</label>
+              <input type="text" name="details" id="details" required class="form-control {{ $errors->has('details') ? 'is-invalid' : '' }}" value="{{ old('details') }}" placeholder="Demande de ....">
+              @if($errors->has('details'))
+                <div class="invalid-feedback">{{ $errors->first('details') }}</div>
               @endif
             </div>
 

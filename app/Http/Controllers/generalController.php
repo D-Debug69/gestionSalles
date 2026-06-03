@@ -128,6 +128,7 @@ public function downloadReceipt(ReservationSalles $reservation)
             'adressePostaleE' => 'required|string',
             'rccm' => 'required|string',
             'ifu' => 'required|string',
+            'details'=>'required|string',
             'autorisationMairieE' => 'required|mimes:pdf|max:5120',
             'documentForceE' => 'required|mimes:pdf|max:5120',
             'reservation_date' => 'required|date',
@@ -209,6 +210,7 @@ if ($salle) {
             'entreprise_id' => $entreprise->id,
             'otp' => rand(100000, 999999),
             'prix' => $prixReservation,
+            'details' => $validated['details'],
         ]);
 
     } 
@@ -226,6 +228,7 @@ if ($salle) {
             'adresseCompleteA' => 'required|string',
             'adressePostaleA' => 'required|string',
             'email' => 'required|email',
+            'details' => 'required|string|max:255',
             'recepisse' => 'required|string',
             'autorisationMairieA' => 'required|mimes:pdf|max:5120',
             'documentForceA' => 'required|mimes:pdf|max:5120',
@@ -309,6 +312,7 @@ if ($salle) {
             'association_id' => $association->id,
             'otp' => rand(100000, 999999),
             'prix' => $prixReservation,
+            'details'=>$validated['details'],
         ]);
 
     } else {
@@ -316,7 +320,7 @@ if ($salle) {
     }
 
     try {
-        Mail::to('Kouvik440@gmail.com')->send(new ReservationCreated($r));
+        Mail::to('moisesavadogo69@gmail.com')->send(new ReservationCreated($r));
     } catch (\Throwable $e) {
         Log::error('Échec d\'envoi du mail de réservation : ' . $e->getMessage());
     }
@@ -438,8 +442,34 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
       'CC' => ['flag'=>'approved_cc','by'=>'approved_cc_by','at'=>'approved_cc_at'],
       'DFC'=> ['flag'=>'approved_dfc','by'=>'approved_dfc_by','at'=>'approved_dfc_at'],
       'DG'=> ['flag'=>'approved_dg','by'=>'approved_dg_by','at'=>'approved_dg_at'],
-      'ADMIN'=> ['flag'=>'approved_admin','by'=>'approved_admin_by','at'=>'approved_admin_at'],
     ];
+
+ if ($role === 'ADMIN') {
+    $reservation = ReservationSalles::findOrFail($id);
+
+    $reservation->approved_cc = true;
+    $reservation->approved_cc_by = $user->id;
+    $reservation->approved_cc_at = now();
+
+    $reservation->approved_dfc = true;
+    $reservation->approved_dfc_by = $user->id;
+    $reservation->approved_dfc_at = now();
+
+    $reservation->approved_dg = true;
+    $reservation->approved_dg_by = $user->id;
+    $reservation->approved_dg_at = now();
+
+    $reservation->approved_admin = true;
+    $reservation->approvedAdminBy = $user->id;
+    $reservation->approvedAdminAt = now();
+
+    $reservation->statut = 'confirmed';
+    $reservation->dateTraitement = now();
+    $reservation->save();
+
+    return response()->json(['success' => true, 'reservation' => $reservation]);
+}
+
     $m = $map[$role];
     if ($reservation->{$m['flag']}) {
         return response()->json(['error'=>'Vous avez déjà confirmé'], 422);
@@ -455,7 +485,6 @@ $approvedCount= collect([
     $reservation->approved_cc,
     $reservation->approved_dfc,
     $reservation->approved_dg,
-    $reservation->approved_admin,
     $reservation->approved_rgs,
 ])->filter()->count();
 
@@ -464,6 +493,8 @@ $approvedCount= collect([
         $reservation->dateTraitement = now();
         $reservation->save();
     }
+
+   
 
     return response()->json(['success'=>true, 'reservation'=>$reservation->load('approvedCcBy','approvedDfcBy','approvedDgBy','approvedAdminBy')]);
 }

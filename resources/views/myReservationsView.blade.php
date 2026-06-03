@@ -90,7 +90,7 @@
     <br>
     <div class="container">
       <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="h4">Réservation #{{ $reservation->id }}</h2>
+        <h2 class="h4">Réservation #{{ $reservation->details }}</h2>
         <a href="{{ route('reservations.form') }}" class="btn btn-outline-secondary">Retour à la recherche</a>
       </div>
 
@@ -123,6 +123,11 @@
                      ?? optional($reservation->entreprise)->nomEntreprise
                      ?? optional($reservation->association)->nomAssociation
                      ?? '—' }}
+                </dd>
+
+                <dt class="col-sm-4">Motif de la réservation</dt>
+                <dd class="col-sm-8">
+                  {{ $reservation->details ?? '—' }}
                 </dd>
 
                 <dt class="col-sm-4">Téléphone</dt>
@@ -200,7 +205,7 @@
               <a href="{{ route('reservations.download-pdf', $reservation->id) }}" class="btn btn-primary" target="_blank">
                 <i class="bi bi-file-pdf"></i> Telecharger le contrat (PDF)
               </a>
-              <a href="{{ route('reservations.download-receipt', $reservation->id) }}" class="btn btn-outline-primary" target="_blank">
+              <a href="{{ route('reservations.download-receipt', $reservation->id) }}" class="btn btn-outline-primary mt-4" target="_blank">
                 <i class="bi bi-file-earmark-text"></i> Télécharger le reçu (PDF)
               </a>
               @endif
@@ -225,10 +230,7 @@
               DG : {{ $reservation->approved_dg ? 'Validé' : 'Non validé' }}
               @if($reservation->approvedDgBy) - par {{ $reservation->approvedDgBy->name ?? $reservation->approvedDgBy->prenom ?? $reservation->approvedDgBy->id }} @endif
             </li>
-            <li class="list-group-item">
-              Admin : {{ $reservation->approved_admin ? 'Validé' : 'Non validé' }}
-              @if($reservation->approvedAdminBy) - par {{ $reservation->approvedAdminBy->name ?? $reservation->approvedAdminBy->prenom ?? $reservation->approvedAdminBy->id }} @endif
-            </li>
+            
           </ul>
         </div>
       </div>

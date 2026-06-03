@@ -164,6 +164,10 @@ $prix = (float) $prix;
                     <td>{{ $salleNom }}</td>
                 </tr>
                 <tr>
+                    <th>Motif de la réservation</th>
+                    <td>{{ $reservation->details ?? 'N/C' }}</td>
+                </tr>
+                <tr>
                     <th>Ville / Pays</th>
                     <td>{{ $salleVille }}{{ $sallePays ? ' / '.$sallePays : '' }}</td>
                 </tr>

@@ -7,7 +7,7 @@
 <body>
     <h1>Nouvelle réservation de salle</h1>
 
-    <p>Une nouvelle demande de réservation a été enregistrée dans le système.</p>
+    <p>Votre reservation a bien été enregistée.</p>
 
     <ul>
         <li><strong>Salle :</strong> {{ $reservation->nomSalle }}</li>
@@ -24,6 +24,6 @@
         <li><strong>OTP :</strong> {{ $reservation->otp }}</li>
     </ul>
 
-    <p>Vous pouvez consulter la réservation dans l’administration pour valider ou refuser.</p>
+    <p>Vous pouvez consulter votre réservation en vous connectant à votre compte sur notre site grace a l'otp</p>
 </body>
 </html>

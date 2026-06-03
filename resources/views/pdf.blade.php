@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Promesse Bilatérale de Location - Réservation N° {{ $reservation->id }}</title>
+    <title>Promesse Bilatérale de Location - Réservation pour {{ $reservation->details }}</title>
     <style>
         * { margin: 0; padding: 0; }
         body {

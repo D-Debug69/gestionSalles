@@ -267,6 +267,7 @@
         <div id="resContent">
           <p><strong>Salle demandée:</strong> <span id="resSalle">—</span></p>
           <p><strong>Demandeur :</strong> <span id="resNom">—</span></p>
+          <p><strong>Motif de la réservation :</strong> <span id="resDetails">—</span></p>
           <p><strong>Email :</strong> <span id="resEmail">—</span></p>
           <p><strong>Téléphone :</strong> <span id="resPhone">—</span></p>
           
@@ -286,7 +287,6 @@
             <li data-role="CC">CC: <span class="status">—</span></li>
             <li data-role="DFC">DFC: <span class="status">—</span></li>
             <li data-role="DG">DG: <span class="status">—</span></li>
-            <li data-role="ADMIN">Admin: <span class="status">—</span></li>
           </ul>
 
           <div id="docWrapper" style="display:none;">
@@ -333,6 +333,10 @@
       // Demandeur: prefer reservation field, then related user prenom/name
       const demandeur = data.nom_demandeur || (data.user && (data.user.prenom || data.user.name)) || '—';
       document.getElementById('resNom').textContent = demandeur;
+
+      // Details: prefer reservation field, then default to '—'
+      const details = data.details || '—';
+      document.getElementById('resDetails').textContent = details;
 
       // Email: prefer reservation email, then related user email
       const email = data.email || (data.user && data.user.email) || '—';
