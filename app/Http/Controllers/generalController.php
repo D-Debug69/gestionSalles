@@ -684,4 +684,60 @@ if ($search) {
     {
         //
     }
+
+    public function lookupEntrepriseByRccm(Request $request)
+    {
+    $request->validate([
+        'rccm' => 'required|string',
+    ]);
+
+    $entreprise = entreprise::where('rccm', $request->rccm)->first();
+
+    if (! $entreprise) {
+        return response()->json(['found' => false]);
+    }
+
+    return response()->json([
+        'found' => true,
+        'data' => [
+            'nomEntreprise' => $entreprise->nomEntreprise,
+            'forme' => $entreprise->typeEntreprise,
+            'dateCreationE' => $entreprise->dateCreationE,
+            'pays' => $entreprise->pays,
+            'ville' => $entreprise->ville,
+            'telephoneE' => $entreprise->telephoneE,
+            'adresseCompleteE' => $entreprise->adresseCompleteE,
+            'adressePostaleE' => $entreprise->adressePostaleE,
+            'ifu' => $entreprise->ifu,
+        ],
+    ]);
+}
+
+    public function lookupAssociationByRecepisse(Request $request)
+    {
+    $request->validate([
+        'recepisse' => 'required|string',
+    ]);
+
+    $association = association::where('recepisse', $request->recepisse)->first();
+
+    if (! $association) {
+        return response()->json(['found' => false]);
+    }
+
+    return response()->json([
+        'found' => true,
+        'data' => [
+            'nomAssociation' => $association->nomAssociation,
+            'formeA' => $association->typeAssociation,
+            'dateCreationA' => $association->dateCreationA,
+            'pays' => $association->pays,
+            'ville' => $association->ville,
+            'telephoneA' => $association->telephoneA,
+            'adresseCompleteA' => $association->adresseCompleteA,
+            'adressePostaleA' => $association->adressePostaleA,
+            'email' => $association->email,
+        ],
+    ]);
+}
 }

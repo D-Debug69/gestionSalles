@@ -240,6 +240,15 @@
               </div>
             @endif
 
+
+            <div class="col-md-6">
+              <label for="rccm" class="form-label">RCCM</label>
+              <input type="text" name="rccm" id="rccm" class="form-control {{ $errors->has('rccm') ? 'is-invalid' : '' }}" value="{{ old('rccm') }}" placeholder="RCCM" required>
+              @if($errors->has('rccm'))
+                <div class="invalid-feedback">{{ $errors->first('rccm') }}</div>
+              @endif
+            </div>
+
           <div class="mb-3">
             <label for="nomEntreprise" class="form-label">Nom de l'entreprise</label>
             <input
@@ -346,13 +355,7 @@
               @endif
             </div>
 
-            <div class="col-md-6">
-              <label for="rccm" class="form-label">RCCM</label>
-              <input type="text" name="rccm" id="rccm" class="form-control {{ $errors->has('rccm') ? 'is-invalid' : '' }}" value="{{ old('rccm') }}" placeholder="RCCM" required>
-              @if($errors->has('rccm'))
-                <div class="invalid-feedback">{{ $errors->first('rccm') }}</div>
-              @endif
-            </div>
+            
 
             <div class="col-md-6">
               <label for="ifu" class="form-label">IFU</label>
@@ -442,6 +445,14 @@
             @endif
           </div>
 
+          <div class="col-md-6">
+              <label for="recepisse" class="form-label">Recepisse</label>
+              <input type="text" name="recepisse" id="recepisse" required class="form-control {{ $errors->has('recepisse') ? 'is-invalid' : '' }}" value="{{ old('recepisse') }}" placeholder="Numéro de reçu">
+              @if($errors->has('recepisse'))
+                <div class="invalid-feedback">{{ $errors->first('recepisse') }}</div>
+              @endif
+            </div>
+
           <fieldset class="mb-3">
             <legend class="form-label mb-2">Type d'association</legend>
             <div class="d-flex gap-3">
@@ -516,13 +527,7 @@
               @endif
             </div>
 
-            <div class="col-md-6">
-              <label for="recepisse" class="form-label">Recepisse</label>
-              <input type="text" name="recepisse" id="recepisse" required class="form-control {{ $errors->has('recepisse') ? 'is-invalid' : '' }}" value="{{ old('recepisse') }}" placeholder="Numéro de reçu">
-              @if($errors->has('recepisse'))
-                <div class="invalid-feedback">{{ $errors->first('recepisse') }}</div>
-              @endif
-            </div>
+            
 
             <div class="col-md-6">
               <label for="reservation_date" class="form-label">Date souhaitée</label>
@@ -666,6 +671,61 @@
     });
   })();
 </script>
+
+<!--Script du lookup --> 
+<script>
+async function fillEntrepriseFromRccm() {
+  const rccm = document.getElementById('rccm')?.value.trim();
+  if (!rccm) return;
+
+  const url = new URL('{{ route("lookup.entreprise") }}', window.location.origin);
+  url.searchParams.set('rccm', rccm);
+
+  const response = await fetch(url);
+  if (!response.ok) return;
+  const result = await response.json();
+  if (!result.found) return;
+
+  const data = result.data;
+  document.getElementById('nomEntreprise').value = data.nomEntreprise ?? '';
+  document.getElementById('dateCreationE').value = data.dateCreationE ?? '';
+  document.getElementById('paysE').value = data.pays ?? '';
+  document.getElementById('villeE').value = data.ville ?? '';
+  document.getElementById('telephoneE').value = data.telephoneE ?? '';
+  document.getElementById('adresseCompleteE').value = data.adresseCompleteE ?? '';
+  document.getElementById('adressePostaleE').value = data.adressePostaleE ?? '';
+  document.getElementById('ifu').value = data.ifu ?? '';
+}
+
+async function fillAssociationFromRecepisse() {
+  const recepisse = document.getElementById('recepisse')?.value.trim();
+  if (!recepisse) return;
+
+  const url = new URL('{{ route("lookup.association") }}', window.location.origin);
+  url.searchParams.set('recepisse', recepisse);
+
+  const response = await fetch(url);
+  if (!response.ok) return;
+  const result = await response.json();
+  if (!result.found) return;
+
+  const data = result.data;
+  document.getElementById('nomAssociation').value = data.nomAssociation ?? '';
+  document.getElementById('dateCreationA').value = data.dateCreationA ?? '';
+  document.getElementById('paysA').value = data.pays ?? '';
+  document.getElementById('villeA').value = data.ville ?? '';
+  document.getElementById('telephoneA').value = data.telephoneA ?? '';
+  document.getElementById('adresseCompleteA').value = data.adresseCompleteA ?? '';
+  document.getElementById('adressePostaleA').value = data.adressePostaleA ?? '';
+  document.getElementById('email').value = data.email ?? '';
+}
+</script>
+
+<script>
+document.getElementById('rccm')?.addEventListener('blur', fillEntrepriseFromRccm);
+document.getElementById('recepisse')?.addEventListener('blur', fillAssociationFromRecepisse);
+</script>
+
 
 <!--Script de gestion des pays et villes -->
   <script>

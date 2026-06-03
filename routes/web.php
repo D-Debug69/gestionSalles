@@ -88,3 +88,10 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('admin/roles', App\Http\Controllers\Admin\RolePermissionController::class)->only(['index', 'edit', 'update']);
     });
 });
+
+//ajax de rccm et recepisse
+Route::get('/lookup/entreprise', [App\Http\Controllers\GeneralController::class, 'lookupEntrepriseByRccm'])
+    ->name('lookup.entreprise');
+
+Route::get('/lookup/association', [App\Http\Controllers\GeneralController::class, 'lookupAssociationByRecepisse'])
+    ->name('lookup.association');
