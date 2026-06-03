@@ -377,7 +377,7 @@
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales/fr.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   
   <script>
@@ -408,8 +408,16 @@
         }
         salleCalendar = new FullCalendar.Calendar(calendarEl, {
           locale: 'fr',
+          firstDay: 1,
           initialView: 'timeGridWeek',
           headerToolbar: { left: 'prev,next today', center: 'title', right: 'timeGridWeek,dayGridMonth' },
+          buttonText: {
+            today: "Aujourd'hui",
+            month: 'Mois',
+            week: 'Semaine',
+            day: 'Jour',
+            list: 'Liste'
+          },
           eventSources: [
   {
     url: `/salles/${salleId}/calendar`, // API qui renvoie les événements

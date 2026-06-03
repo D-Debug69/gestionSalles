@@ -132,6 +132,11 @@
   <p>Aucune réservation trouvée.</p>
 </div>
 @else
+
+<div class="d-flex justify-content-center mt-5">
+  {{ $reservations->links('pagination::bootstrap-5') }}
+</div>
+
 <div class="row g-4">
   @foreach($reservations as $r)
     <div class="card card-overview shadow-sm">
