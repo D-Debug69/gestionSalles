@@ -265,6 +265,10 @@
                             @guest
                               <button type="button" class="btn btn-sm btn-outline-primary" onclick="openSalleModal({{ $salle->id }})">Voir</button>
                             @endguest
+
+                            @can('create reservation')
+                              <a href="{{ route('reservGenerale', ['salle_id' => $salle->id, 'nomSalle' => $salle->nom]) }}" class="btn btn-sm btn-outline-success ms-2">Réserver</a>
+                            @endcan
                             </div>
                           @endforeach
                         </div>

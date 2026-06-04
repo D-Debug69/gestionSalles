@@ -21,6 +21,7 @@ Route::post('/reservations/{id}/cancel', [App\Http\Controllers\GeneralController
     ->name('reservations.cancel');
 
 //sauvegarder une reserv
+Route::post('/reservationsAdmin', [App\Http\Controllers\GeneralController::class, 'adminStoreReservation'])->name('reservations.store.admin');
 Route::post('/reservations', [App\Http\Controllers\GeneralController::class, 'storeReservation'])->name('reservations.store');
 Route::post('/reservations', [App\Http\Controllers\GeneralController::class, 'storeReservation'])->name('reservations.store');
 Route::get('/reservations/{id}/json', [App\Http\Controllers\GeneralController::class, 'reservationJson'])->name('reservations.json');

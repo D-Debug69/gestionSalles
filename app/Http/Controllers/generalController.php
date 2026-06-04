@@ -328,11 +328,46 @@ if ($salle) {
     }
 
     return redirect()->back()->with('success', 'Réservation enregistrée avec succès.')->with('otp', $r->otp);
-}
+    }
 
-public function myReservationsForm(){
-    return view('myReservationsForm');
+
+    
+    public function adminStoreReservation(Request $request)
+    {
+    abort_unless(auth()->check() && auth()->user()->hasRole('Admin'), 403);
+
+    $validated = $request->validate([
+        'nomSalle' => 'required|string|max:255',
+        'reservation_date' => 'required|date',
+        'reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
+        'nom_demandeur' => 'required|string|max:255',
+        'telephone' => 'nullable|string|max:30',
+        'email' => 'nullable|email|max:255',
+        'details' => 'required|string|max:255',
+    ]);
+
+    [$start, $end] = explode('-', $validated['reservation_time']);
+
+
+    $reservation = ReservationSalles::create([
+        'statut' => 'confirmed',
+        'nomSalle' => $validated['nomSalle'],
+        'reservation_date' => $validated['reservation_date'],
+        'start_time' => $start,
+        'end_time' => $end,
+        'nom_demandeur' => $validated['nom_demandeur'],
+        // 'telephone' => $validated['telephone'],
+        // 'email' => $validated['email'],
+        'details' => $validated['details'],
+        'dateInscription' => now(),
+    ]);
+
+
+    return redirect()->route('allReservationsView')->with('success', 'Réservation créée et confirmée avec succès.');
 }
+    public function myReservationsForm(){
+    return view('myReservationsForm');
+    }
 
 public function searchReservations(Request $request){
     $data = $request->validate([
