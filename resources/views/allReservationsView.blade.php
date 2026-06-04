@@ -492,7 +492,7 @@ if (allowed.includes(window.currentUserRole) && data.statut === 'pending') {
   const userRole = window.currentUserRole || '';
   const payload = {};
   
-  if (userRole === 'DFC') {
+  if (userRole === 'ADMIN') {
     const reason = prompt("Entrez la raison du refus :");
     if (!reason) throw new Error('Raison requise');
     payload.motifRejet = reason;

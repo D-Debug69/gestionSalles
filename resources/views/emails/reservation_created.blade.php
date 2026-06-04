@@ -7,7 +7,7 @@
 <body>
     <h1>Nouvelle réservation de salle</h1>
 
-    <p>Votre reservation a bien été enregistée.</p>
+    <p>Votre reservation a bien été enregistée!</p>
 
     <ul>
         <li><strong>Salle :</strong> {{ $reservation->nomSalle }}</li>

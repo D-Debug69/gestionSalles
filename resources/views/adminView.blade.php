@@ -87,9 +87,9 @@
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Tableau de bord</h1>
         @if (auth()->check() && auth()->user()->hasRole('Admin'))
-          <span class="text-muted">Bienvenue, {{ auth()->user()->prenom }}</span>
+          <span class="text-muted">Bienvenue, <strong>{{ auth()->user()->prenom }}</strong></span>
         @else
-          <span class="text-muted">Bienvenue, {{ auth()->user()->name }}</span>
+          <span class="text-muted">Bienvenue, <strong>{{ auth()->user()->name }}</strong></span>
         @endif
       </div>
 

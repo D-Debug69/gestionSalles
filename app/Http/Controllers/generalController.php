@@ -12,6 +12,7 @@ use App\Models\entreprise;
 use App\Models\association;
 use App\Models\ReservationSalles;
 use App\Mail\ReservationCreated;
+use App\Mail\ReservationStatusChanged;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -102,6 +103,7 @@ public function downloadReceipt(ReservationSalles $reservation)
 
     $reservation->statut = 'canceled';
     $reservation->save();
+    $this->notifyReservationStatusChange($reservation);
 
     return redirect()->back()->with('success', 'La réservation a bien été annulée.');
     }
@@ -320,7 +322,7 @@ if ($salle) {
     }
 
     try {
-        Mail::to('moisesavadogo69@gmail.com')->send(new ReservationCreated($r));
+        Mail::to($r->email)->send(new ReservationCreated($r));
     } catch (\Throwable $e) {
         Log::error('Échec d\'envoi du mail de réservation : ' . $e->getMessage());
     }
@@ -345,6 +347,26 @@ $reservation = ReservationSalles::with(['entreprise', 'association', 'user', 'sa
     return view('myReservationsView', compact('reservation'));
 
 }
+
+    protected function notifyReservationStatusChange(ReservationSalles $reservation)
+    {
+        $reservation->load(['entreprise', 'association', 'user']);
+
+        $recipient = $reservation->email
+            ?? optional($reservation->association)->email
+            ?? optional($reservation->user)->email;
+
+        if (! $recipient) {
+            return;
+        }
+
+        try {
+            Mail::to($recipient)->send(new ReservationStatusChanged($reservation));
+        } catch (\Throwable $e) {
+            Log::error('Échec d\'envoi du mail de statut réservation : ' . $e->getMessage());
+        }
+    }
+
     public function reservationJson($id)
 {
         $reservation = ReservationSalles::with(['user','salle.ville','entreprise','association','approvedCcBy','approvedDfcBy','approvedDgBy','approvedAdminBy'])
@@ -430,23 +452,15 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
     if (!$user) return response()->json(['error'=>'Non authentifié'], 401);
     $role = strtoupper($user->role); // s'assure majuscules
 
-    $role = strtoupper($user->role); // clé dérivée du rôle détenu
-    if (! isset($map[$role]) && ! PermissionHelper::hasPermission($user, 'accept reservation')) {
-        return response()->json(['error'=>'Rôle non autorisé'], 403);
-    }
-
-
-    $reservation = ReservationSalles::findOrFail($id);
-
     $map = [
       'CC' => ['flag'=>'approved_cc','by'=>'approved_cc_by','at'=>'approved_cc_at'],
       'DFC'=> ['flag'=>'approved_dfc','by'=>'approved_dfc_by','at'=>'approved_dfc_at'],
       'DG'=> ['flag'=>'approved_dg','by'=>'approved_dg_by','at'=>'approved_dg_at'],
     ];
 
- if ($role === 'ADMIN') {
-    $reservation = ReservationSalles::findOrFail($id);
+$reservation = ReservationSalles::findOrFail($id);
 
+ if ($role === 'ADMIN') {
     $reservation->approved_cc = true;
     $reservation->approved_cc_by = $user->id;
     $reservation->approved_cc_at = now();
@@ -460,15 +474,22 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
     $reservation->approved_dg_at = now();
 
     $reservation->approved_admin = true;
-    $reservation->approvedAdminBy = $user->id;
-    $reservation->approvedAdminAt = now();
+    $reservation->approved_admin_by = $user->id;
+    $reservation->approved_admin_at = now();
 
     $reservation->statut = 'confirmed';
     $reservation->dateTraitement = now();
     $reservation->save();
+    $this->notifyReservationStatusChange($reservation);
 
     return response()->json(['success' => true, 'reservation' => $reservation]);
 }
+
+    if ($role !== 'ADMIN' && !isset($map[$role]) && !PermissionHelper::hasPermission($user, 'accept reservation')) {
+        return response()->json(['error'=>'Rôle non autorisé'], 403);
+    }
+
+    
 
     $m = $map[$role];
     if ($reservation->{$m['flag']}) {
@@ -492,6 +513,7 @@ $approvedCount= collect([
         $reservation->statut = 'confirmed';
         $reservation->dateTraitement = now();
         $reservation->save();
+        $this->notifyReservationStatusChange($reservation);
     }
 
    
@@ -512,14 +534,15 @@ $approvedCount= collect([
 
     $reservation = ReservationSalles::findOrFail($id);
 
-    // Seul DFC remplit la raison et change le statut
-    if ($role === 'DFC') {
+    // Seul Admin remplit la raison et change le statut
+    if ($role === 'ADMIN') {
         $validated = $request->validate([
             'motifRejet' => 'required|string|max:500',
         ]);
         $reservation->motifRejet = $validated['motifRejet'];
         $reservation->statut = 'rejected';
         $reservation->save();
+        $this->notifyReservationStatusChange($reservation);
         
         return response()->json([
             'success' => true,
