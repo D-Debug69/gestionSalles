@@ -12,6 +12,7 @@ use App\Models\entreprise;
 use App\Models\association;
 use App\Models\ReservationSalles;
 use App\Mail\ReservationCreated;
+use App\Mail\AdminReservationCreated;
 use App\Mail\ReservationStatusChanged;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -325,6 +326,17 @@ if ($salle) {
         Mail::to($r->email)->send(new ReservationCreated($r));
     } catch (\Throwable $e) {
         Log::error('Échec d\'envoi du mail de réservation : ' . $e->getMessage());
+    }
+
+
+    //envoi aux users du sys
+    $u = User::where('email', '!=', null)->get();
+    foreach ($u as $user) {
+        try {
+            Mail::to($user->email)->send(new AdminReservationCreated($r));
+        } catch (\Throwable $e) {
+            Log::error('Échec d\'envoi du mail de réservation à ' . $user->email . ' : ' . $e->getMessage());
+        }
     }
 
     return redirect()->back()->with('success', 'Réservation enregistrée avec succès.')->with('otp', $r->otp);
