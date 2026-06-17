@@ -414,44 +414,30 @@
         }
         salleCalendar = new FullCalendar.Calendar(calendarEl, {
           locale: 'fr',
-          firstDay: 1,
-          initialView: 'timeGridWeek',
-          headerToolbar: { left: 'prev,next today', center: 'title', right: 'timeGridWeek,dayGridMonth' },
-          buttonText: {
-            today: "Aujourd'hui",
-            month: 'Mois',
-            week: 'Semaine',
-            day: 'Jour',
-            list: 'Liste'
-          },
-          eventSources: [
-  {
-    url: `/salles/${salleId}/calendar`, // API qui renvoie les événements
-    method: 'GET',
-    failure: () => { alert('Erreur de chargement des événements'); }
+  initialView: 'timeGridWeek',
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'timeGridWeek, dayGridMonth'
   },
-  {
-    events: [
-      {
-        daysOfWeek: [1, 2, 3, 4, 5, 6],
-        startTime: '12:00',
-        endTime: '13:00',
-        title: 'Fermé - Pause déjeuner',
-        rendering: 'background',
-        backgroundColor: 'rgba(23, 113, 173, 0.53)',
-        borderColor: '#ddd',
-      }
-    ]
-  }
-],
+  displayEventTime: false,
+  allDaySlot: true,
+  slotMinTime: '07:00:00',
+  slotMaxTime: '21:00:00',
+  slotDuration: '07:00:00',
+  slotLabelInterval: '07:00:00',
+  eventSources: [
+    {
+      url: `/salles/${salleId}/calendar`,
+      method: 'GET',
+      failure: () => { alert('Erreur de chargement des événements'); }
+    }
+  ],
+  height: 200,
+  eventDisplay: 'block',
+});
 
-         height: 600,
-         eventDisplay: 'block',
-         hiddenDays: [0],
-         slotMinTime: '07:00:00',
-         slotMaxTime: '21:00:00',
-         slotLabelInterval: '01:00:00',
-        });
+
         salleCalendar.render();
 
         const modal = new bootstrap.Modal(document.getElementById('salleModal'));
