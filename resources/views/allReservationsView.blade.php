@@ -112,13 +112,13 @@
   <a href="{{ route('allReservationsView') }}" class="btn {{ request('filter') ? 'btn-outline-primary' : 'btn-primary' }}">
     Toutes
   </a>
-  <a href="{{ route('allReservationsView', ['filter' => 'pending']) }}" class="btn {{ request('filter') === 'pending' ? 'btn-warning' : 'btn-outline-warning' }}">
+  <a href="{{ route('allReservationsView', ['filter' => 'en attente']) }}" class="btn {{ request('filter') === 'en attente' ? 'btn-warning' : 'btn-outline-warning' }}">
     En attente
   </a>
-  <a href="{{ route('allReservationsView', ['filter' => 'confirmed']) }}" class="btn {{ request('filter') === 'confirmed' ? 'btn-success' : 'btn-outline-success' }}">
+  <a href="{{ route('allReservationsView', ['filter' => 'confirmé']) }}" class="btn {{ request('filter') === 'confirmé' ? 'btn-success' : 'btn-outline-success' }}">
     Acceptées
   </a>
-  <a href="{{ route('allReservationsView', ['filter' => 'rejected']) }}" class="btn {{ request('filter') === 'rejected' ? 'btn-danger' : 'btn-outline-danger' }}">
+  <a href="{{ route('allReservationsView', ['filter' => 'refusé']) }}" class="btn {{ request('filter') === 'refusé' ? 'btn-danger' : 'btn-outline-danger' }}">
     Rejetées
   </a>
   <a href="{{ route('allReservationsView', ['archived' => 1]) }}" class="btn btn-outline-secondary">
@@ -194,7 +194,7 @@
                       @endauth
 
 
-          @if($r->statut === 'pending') <span class="badge bg-warning text-dark">En attente</span>@elseif($r->statut === 'confirmed') <span class="badge bg-success">Confirmée</span>@elseif($r->statut === 'rejected') <span class="badge bg-danger">Refusée</span>@elseif($r->statut === 'canceled') <span class="badge bg-secondary">Annulée</span>@endif
+          @if($r->statut === 'en attente') <span class="badge bg-warning text-dark">En attente</span>@elseif($r->statut === 'confirmé') <span class="badge bg-success">Confirmée</span>@elseif($r->statut === 'refusé') <span class="badge bg-danger">Refusée</span>@elseif($r->statut === 'annulée') <span class="badge bg-secondary">Annulée</span>@endif
         </div>
       </div>
     </div>
@@ -438,7 +438,7 @@ if(refuseBtn){
 }
 
 const allowed = ['CC','DFC','DG','ADMIN','RGS'];
-if (allowed.includes(window.currentUserRole) && data.statut === 'pending') {
+if (allowed.includes(window.currentUserRole) && data.statut === 'en attente') {
   const flagName = {
     'CC':'approved_cc','DFC':'approved_dfc','DG':'approved_dg','ADMIN':'approved_admin'
   }[window.currentUserRole];

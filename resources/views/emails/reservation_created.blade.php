@@ -25,12 +25,12 @@
 </head>
 <body>
   @php
-    $status = $reservation->statut ?? 'pending';
+    $status = $reservation->statut ?? 'en attente';
     $statusColor = match($status) {
-      'confirmed' => '#198754',
-      'pending' => '#ffc107',
-      'rejected' => '#dc3545',
-      'canceled' => '#6c757d',
+      'confirmé' => '#198754',
+      'en attente' => '#ffc107',
+      'refusé' => '#dc3545',
+      'annulée' => '#6c757d',
       default => '#6c757d',
     };
     $primary = '#0d6efd';

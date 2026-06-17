@@ -25,12 +25,12 @@
 <body>
     <h1>Statut de réservation modifié</h1>
     @php
-    $status = $reservation->statut ?? 'pending';
+    $status = $reservation->statut ?? 'en attente';
     $statusColor = match($status) {
-      'confirmed' => '#198754',
-      'pending' => '#ffc107',
-      'rejected' => '#dc3545',
-      'canceled' => '#6c757d',
+      'confirmé' => '#198754',
+      'en attente' => '#ffc107',
+      'refusé' => '#dc3545',
+      'annulée' => '#6c757d',
       default => '#6c757d',
     };
     $primary = '#0d6efd';
@@ -100,11 +100,11 @@
           </tr>
         </table>
 
-        @if ($reservation->statut =='confirmed')
+        @if ($reservation->statut =='confirmé')
                 <p>Consulter la réservation depuis l'onglet "voir mes reservations", telecharger et imprimer les pdf pour proceder au payement a l'etablissement.</p>
-        @elseif ($reservation->statut =='rejected')
+        @elseif ($reservation->statut =='refusé')
                 <p>Malheureusement, votre réservation a été rejetée.Vous pouvez consultez les details de votre reservation sur le site.</p>
-        @elseif ($reservation->statut =='canceled')
+        @elseif ($reservation->statut =='annulée')
                 <p>Votre réservation a bien été annulée. Vous pouvez consultez les details de votre reservation sur le site.</p>
         @endif
 

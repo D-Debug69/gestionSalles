@@ -523,6 +523,14 @@
               </div>
             @endif
 
+            <div class="col-md-6">
+              <label for="recepisse" class="form-label">Recepisse</label>
+              <input type="text" name="recepisse" id="recepisse" required class="form-control {{ $errors->has('recepisse') ? 'is-invalid' : '' }}" value="{{ old('recepisse') }}" placeholder="Numéro de reçu">
+              @if($errors->has('recepisse'))
+                <div class="invalid-feedback">{{ $errors->first('recepisse') }}</div>
+              @endif
+            </div>
+
           <div class="mb-3">
             <label for="nomAssociation" class="form-label">Nom de l'association</label>
             <input
@@ -539,13 +547,7 @@
             @endif
           </div>
 
-          <div class="col-md-6">
-              <label for="recepisse" class="form-label">Recepisse</label>
-              <input type="text" name="recepisse" id="recepisse" required class="form-control {{ $errors->has('recepisse') ? 'is-invalid' : '' }}" value="{{ old('recepisse') }}" placeholder="Numéro de reçu">
-              @if($errors->has('recepisse'))
-                <div class="invalid-feedback">{{ $errors->first('recepisse') }}</div>
-              @endif
-            </div>
+          
 
           <fieldset class="mb-3">
             <legend class="form-label mb-2">Type d'association</legend>

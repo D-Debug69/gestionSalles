@@ -148,11 +148,11 @@
 
                 <dt class="col-sm-4">Statut</dt>
                 <dd class="col-sm-8">
-                  @if($reservation->statut === 'pending')
+                  @if($reservation->statut === 'en attente')
                     <span class="badge bg-warning text-dark">En attente</span>
-                  @elseif($reservation->statut === 'confirmed')
+                  @elseif($reservation->statut === 'confirmé')
                     <span class="badge bg-success">Confirmée</span>
-                  @elseif($reservation->statut === 'rejected')
+                  @elseif($reservation->statut === 'refusé')
                     <span class="badge bg-danger">Refusée</span>
                   @else
                     <span class="badge bg-secondary">{{ $reservation->statut }}</span>
@@ -201,7 +201,7 @@
               @else
                 <p>Aucune info d'entreprise/association liée.</p>
               @endif
-              @if ($reservation->statut === 'confirmed')
+              @if ($reservation->statut === 'confirmé')
               <a href="{{ route('reservations.download-pdf', $reservation->id) }}" class="btn btn-primary" target="_blank">
                 <i class="bi bi-file-pdf"></i> Telecharger le contrat (PDF)
               </a>
@@ -237,12 +237,12 @@
     </div>
 
    <div class="container mt-4">
-    @if($reservation->statut === 'pending')
+    @if($reservation->statut === 'en attente')
   <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?')">
       @csrf
       <button type="submit" class="btn btn-secondary">Annuler la réservation</button>
   </form>
-      @elseif($reservation->statut === 'canceled')
+      @elseif($reservation->statut === 'annulée')
         <span class="text-muted">Réservation annulée</span>
       @endif
     </div>

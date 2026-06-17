@@ -71,7 +71,7 @@
             text-align: left;
             width: 32%;
         }
-        .status-confirmed {
+        .status-confirmé {
             color: #198754;
             font-weight: bold;
         }
@@ -174,7 +174,7 @@ $prix = (float) $prix;
                 <tr>
                     <th>Statut</th>
                     <td>
-                        <span class="{{ $reservation->statut === 'confirmed' ? 'status-confirmed' : 'status-other' }}">
+                        <span class="{{ $reservation->statut === 'confirmé' ? 'status-confirmé' : 'status-other' }}">
                             {{ ucfirst($reservation->statut) }}
                         </span>
                     </td>

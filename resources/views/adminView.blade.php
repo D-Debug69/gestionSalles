@@ -168,9 +168,9 @@
       <td>{{ $reservation->reservation_date }}</td>
       <td>{{ $reservation->start_time }} - {{ $reservation->end_time }}</td>
       <td>
-        @if ($reservation->statut === 'confirmed')
+        @if ($reservation->statut === 'confirmé')
           <span class="badge bg-success">Confirmée</span>
-        @elseif ($reservation->statut === 'pending')
+        @elseif ($reservation->statut === 'en attente')
           <span class="badge bg-warning text-dark">En attente</span>
         @else
           <span class="badge bg-secondary">{{ ucfirst($reservation->statut) }}</span>

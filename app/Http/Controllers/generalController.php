@@ -31,7 +31,7 @@ class generalController extends Controller
     
 public function downloadPdf(ReservationSalles $reservation)
 {
-    if ($reservation->statut !== 'confirmed') {
+    if ($reservation->statut !== 'confirmé') {
         abort(403, 'Seules les réservations confirmées peuvent être téléchargées');
     }
 
@@ -79,7 +79,7 @@ public function downloadPdf(ReservationSalles $reservation)
 
 public function downloadReceipt(ReservationSalles $reservation)
 {
-    if ($reservation->statut !== 'confirmed') {
+    if ($reservation->statut !== 'confirmé') {
         abort(403, 'Seules les réservations confirmées peuvent télécharger un reçu.');
     }
 
@@ -98,11 +98,11 @@ public function downloadReceipt(ReservationSalles $reservation)
     $reservation = ReservationSalles::findOrFail($id);
 
     // Si tu veux empêcher d'annuler les réservations déjà annulées
-    if ($reservation->statut === 'canceled') {
+    if ($reservation->statut === 'annulée') {
         return redirect()->back()->with('warning', 'Cette réservation est déjà annulée.');
     }
 
-    $reservation->statut = 'canceled';
+    $reservation->statut = 'annulée';
     $reservation->save();
     $this->notifyReservationStatusChange($reservation);
 
@@ -146,7 +146,7 @@ public function downloadReceipt(ReservationSalles $reservation)
 
             $conflict = ReservationSalles::where('nomSalle', $request->nomSalle)
                 ->where('reservation_date', $request->reservation_date)
-                ->where('statut', 'confirmed')
+                ->where('statut', 'confirmé')
                 ->where(function($q) use ($start, $end) {
                     $q->whereBetween('start_time', [$start, $end])
                       ->orWhereBetween('end_time', [$start, $end])
@@ -201,7 +201,7 @@ if ($salle) {
 }
 
         $r = ReservationSalles::create([
-            'statut' => 'pending',
+            'statut' => 'en attente',
             'nomSalle' => $validated['nomSalle'],
             'reservation_date' => $validated['reservation_date'],
             'start_time' => $start,
@@ -247,7 +247,7 @@ if ($salle) {
 
             $conflict = ReservationSalles::where('nomSalle', $request->nomSalle)
                 ->where('reservation_date', $request->reservation_date)
-                ->where('statut', 'confirmed')
+                ->where('statut', 'confirmé')
                 ->where(function($q) use ($start, $end) {
                     $q->whereBetween('start_time', [$start, $end])
                       ->orWhereBetween('end_time', [$start, $end])
@@ -302,7 +302,7 @@ if ($salle) {
 }
 
         $r = ReservationSalles::create([
-            'statut' => 'pending',
+            'statut' => 'en attente',
             'nomSalle' => $validated['nomSalle'],
             'reservation_date' => $validated['reservation_date'],
             'start_time' => $start,
@@ -362,7 +362,7 @@ if ($salle) {
 
 
     $reservation = ReservationSalles::create([
-        'statut' => 'confirmed',
+        'statut' => 'confirmé',
         'nomSalle' => $validated['nomSalle'],
         'reservation_date' => $validated['reservation_date'],
         'start_time' => $start,
@@ -468,7 +468,7 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
         $salle = Salle::findOrFail($id);
 
         $reservations = ReservationSalles::where('nomSalle', $salle->nom)
-            ->whereIn('statut', ['confirmed'])
+            ->whereIn('statut', ['confirmé'])
             ->get();
 
         $events = $reservations->map(function($r) {
@@ -524,7 +524,7 @@ $reservation = ReservationSalles::findOrFail($id);
     $reservation->approved_admin_by = $user->id;
     $reservation->approved_admin_at = now();
 
-    $reservation->statut = 'confirmed';
+    $reservation->statut = 'confirmé';
     $reservation->dateTraitement = now();
     $reservation->save();
     $this->notifyReservationStatusChange($reservation);
@@ -557,7 +557,7 @@ $approvedCount= collect([
 ])->filter()->count();
 
     if ($approvedCount >= 3) {
-        $reservation->statut = 'confirmed';
+        $reservation->statut = 'confirmé';
         $reservation->dateTraitement = now();
         $reservation->save();
         $this->notifyReservationStatusChange($reservation);
@@ -587,7 +587,7 @@ $approvedCount= collect([
             'motifRejet' => 'required|string|max:500',
         ]);
         $reservation->motifRejet = $validated['motifRejet'];
-        $reservation->statut = 'rejected';
+        $reservation->statut = 'refusé';
         $reservation->save();
         $this->notifyReservationStatusChange($reservation);
         
@@ -643,7 +643,7 @@ $approvedCount= collect([
         $reservationCount = $reservationQuery->count();
 
         //reservations en attente de la ville de l'user
-        $pendingQuery = ReservationSalles::query()->with('salle.ville')->where('statut', 'pending');
+        $pendingQuery = ReservationSalles::query()->with('salle.ville')->where('statut', 'en attente');
 
             if (auth()->check() && !auth()->user()->hasRole('Admin')) {
                 $userCity = auth()->user()->ville;
@@ -691,14 +691,14 @@ $approvedCount= collect([
     }
 
     $filter = $request->query('filter');
-    if ($filter && in_array($filter, ['pending', 'confirmed', 'rejected'])) {
+    if ($filter && in_array($filter, ['en attente', 'confirmé', 'refusé'])) {
         $query->where('statut', $filter);
         $archived = false;
     } elseif ($request->query('archived') === '1') {
-        $query->where('statut', 'canceled');
+        $query->where('statut', 'annulée');
         $archived = true;
     } else {
-        $query->where('statut', '!=', 'canceled');
+        $query->where('statut', '!=', 'annulée');
         $archived = false;
     }
 
