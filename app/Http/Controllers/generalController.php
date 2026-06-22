@@ -586,7 +586,7 @@ $approvedCount= collect([
             'motifRejet' => 'required|string|max:500',
         ]);
         $reservation->motifRejet = $validated['motifRejet'];
-        $reservation->statut = 'rejected';
+        $reservation->statut = 'refusé';
         $reservation->save();
         $this->notifyReservationStatusChange($reservation);
         
@@ -690,7 +690,7 @@ $approvedCount= collect([
     }
 
     $filter = $request->query('filter');
-    if ($filter && in_array($filter, ['en attente', 'confirmé', 'rejected'])) {
+    if ($filter && in_array($filter, ['en attente', 'confirmé', 'refusé'])) {
         $query->where('statut', $filter);
         $archived = false;
     } elseif ($request->query('archived') === '1') {
