@@ -292,6 +292,11 @@
           <div id="docWrapper" style="display:none;">
             <h6>Documents</h6>
               <div class="mb-2">
+                <div id="cautionWrapper" style="display:none;">
+                  <p><strong>Caution:</strong></p>
+                  <img id="resCautionImg" src="" alt="Caution" style="max-width: 200px; max-height: 200px;">
+                <br>
+                </div>
                 <a id="resAutorisationLink" class="btn btn-sm btn-outline-secondary me-2" target="_blank">Autorisation mairie</a>
                 <a id="resDocumentForceLink" class="btn btn-sm btn-outline-secondary" target="_blank">Document de force</a>
               </div>
@@ -404,9 +409,18 @@ if (data.entreprise) {
       // PDF
       const autorisationUrl = data.entreprise_autorisation_url || data.association_autorisation_url;
       const documentForceUrl = data.entreprise_document_force_url || data.association_document_force_url;
+      const cautionUrl = data.entreprise_caution_url || data.association_caution_url;
 
-if (autorisationUrl || documentForceUrl) {
+if (autorisationUrl || documentForceUrl || cautionUrl) {
   document.getElementById('docWrapper').style.display = 'block';
+
+  const cautionWrapper = document.getElementById('cautionWrapper');
+  if (cautionUrl) {
+    cautionWrapper.style.display = 'block';
+    document.getElementById('resCautionImg').src = cautionUrl;
+  } else {
+    cautionWrapper.style.display = 'none';
+  }
   const autorisationLink = document.getElementById('resAutorisationLink');
   const documentForceLink = document.getElementById('resDocumentForceLink');
 

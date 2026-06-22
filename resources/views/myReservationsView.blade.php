@@ -238,19 +238,120 @@
 
    <div class="container mt-4">
     @if($reservation->statut === 'en attente')
-  <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?')">
-      @csrf
-      <button type="submit" class="btn btn-secondary">Annuler la réservation</button>
-  </form>
-      @elseif($reservation->statut === 'annulée')
-        <span class="text-muted">Réservation annulée</span>
-      @endif
-    </div>
-  </main>
+  
+        <div class="mb-3">
+          <button type="button" id="toggleDocFormBtn" class="btn btn-primary" aria-expanded="false">
+              Ajouter des documents
+          </button>
+        </div>
 
-  <footer class="footer py-4">
-    © 2026 GestionSalles
-  </footer>
+        <form action="{{ route('reservations.cancel', $reservation->id) }}" method="POST" onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?')">
+          @csrf
+          <button type="submit" class="btn btn-secondary">Annuler la réservation</button>
+        </form>
+    @elseif($reservation->statut === 'annulée')
+        <span class="text-muted">Réservation annulée</span>
+    @endif
+    
+  
+
+
+
+<!--formulaire des documents -->
+<div id="docForm" class="d-none mt-3" data-target="docForm">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">Documents requis</h5>
+      <form action="{{ route('reservations.upload-documents', $reservation->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @if ($reservation->association)
+          <div class="md-3">
+            <label for="autorisationMairieA" class="form-label">Autorisation Mairie :</label>
+            <input type="file" name="autorisationMairieA" id="autorisationMairieA" accept="application/pdf" required class="form-control">
+          </div>
+
+            <div class="mb-3">
+              <label for="documentForceA" class="form-label">Document autorisation des forces de l'ordre :</label>
+              <input type="file" name="documentForceA" id="documentForceA" accept="application/pdf" required class="form-control">
+            </div>
+        @elseif ($reservation->entreprise)
+          <div class="md-3">
+            <label for="autorisationMairieE" class="form-label">Autorisation Mairie :</label>
+            <input type="file" name="autorisationMairieE" id="autorisationMairieE" accept="application/pdf" required class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label for="documentForceE" class="form-label">Document autorisation des forces de l'ordre :</label>
+            <input type="file" name="documentForceE" id="documentForceE" accept="application/pdf" required class="form-control">
+          </div>
+        @endif
+        
+    @if ($reservation->association)
+      @if (! $reservation->association->autorisationMairieA && ! $reservation->association->documentForceA)
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-success">Envoyer les documents</button>
+        </div>
+      @else
+        <div class="alert alert-success">
+         Documents déjà fournis!
+        </div>
+      @endif
+    @elseif ($reservation->entreprise)
+      @if (! $reservation->entreprise->autorisationMairieE && ! $reservation->entreprise->documentForceE)
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-success">Envoyer les documents</button>
+        </div>
+      @else
+        <div class="alert alert-success">
+         Documents déjà fournis!
+        </div>
+      @endif
+    @endif
+        <button type="button" id="closeDocFormBtn" class="btn btn-secondary mt-3">
+         Annuler
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  const btn = document.getElementById('toggleDocFormBtn');
+  const formWrap = document.getElementById('docForm');
+  const closeBtn = document.getElementById('closeDocFormBtn');
+
+  if (!btn || !formWrap) return; // Protégez si les éléments n'existent pas
+
+  function toggle(open) {
+    const isOpen = typeof open === 'boolean' ? open : formWrap.classList.contains('d-none');
+    formWrap.classList.toggle('d-none', !isOpen);
+    btn.setAttribute('aria-expanded', String(isOpen));
+    
+    if (isOpen) {
+      // Donner le focus au premier champ
+      const first = formWrap.querySelector('input,select,textarea,button');
+      if (first) first.focus();
+    } else {
+      btn.focus();
+    }
+    }
+
+  btn.addEventListener('click', () => toggle(true));
+  if (closeBtn) closeBtn.addEventListener('click', () => toggle(false));
+
+  // Fermer au Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !formWrap.classList.contains('d-none')) {
+      toggle(false);
+    }
+  });
+})();
+</script>
+
+
 
   <script>
     (function(){
@@ -292,6 +393,11 @@
       });
     })();
   </script>
+  
+  <footer class="footer py-4">
+    © 2026 GestionSalles
+  </footer>
+  
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

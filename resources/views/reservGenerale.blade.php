@@ -467,34 +467,38 @@
               @endif
             </div>
 
+           @php
+  $salle = \App\Models\Salle::where('nom', request('nomSalle'))->first();
+  $prix_def = $salle->prix ?? 0;
+  $prix_matin = $salle->prix_matin ?? $prix_def;
+  $prix_apres = $salle->prix_apres_midi ?? $prix_def;
+  $prix_journee = $salle->prix_journee ?? $prix_def;
+          @endphp
+
+
             <div class="col-12">
               <label class="form-label">Choisir un créneau</label>
               <div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="reservation_time" id="slot1" value="07:00-14:00" {{ old('reservation_time')=='07:00-14:00' ? 'checked' : '' }} required>
-                  <label class="form-check-label" for="slot1">07:00 — 14:00</label>
+                  <label class="form-check-label" for="slot1">07:00 — 14:00 - Prix : {{ number_format($prix_matin, 2, ',', ' ') }} XoF</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="reservation_time" id="slot2" value="14:00-21:00" {{ old('reservation_time')=='14:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot2">14:00 — 21:00</label>
+                  <label class="form-check-label" for="slot2">14:00 — 21:00 - Prix : {{ number_format($prix_apres, 2, ',', ' ') }} XoF</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="reservation_time" id="slot3" value="07:00-21:00" {{ old('reservation_time')=='07:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot3">07:00 — 21:00</label>
+                  <label class="form-check-label" for="slot3">07:00 — 21:00 - Prix : {{ number_format($prix_journee, 2, ',', ' ') }} XoF</label>
                 </div>
                 @if($errors->has('reservation_time')) <div class="text-danger small mt-1">{{ $errors->first('reservation_time') }}</div> @endif
               </div>
             </div>
 
-            <div>
-              <label for="autorisationMairieE">Autorisation Mairie :</label>
-            <input type="file" name="autorisationMairieE" id="autorisationMairieE" accept="application/pdf" required>
-            </div>
-
-            <div>
-              <label for="documentForceE">Document autorisation des forces de l'ordre :</label>
-            <input type="file" name="documentForceE" id="documentForceE" accept="application/pdf" required>
-            </div>
+            <div class="md-3">
+            <label for="caution" class="form-label">Capture du payement de la caution (10% du prix)</label>
+            <input type="file" name="caution" id="caution" accept="image/*" required class="form-control">
+          </div>
 
           </div>
 
@@ -641,34 +645,43 @@
               @endif
             </div>
 
+          @php
+  $salle = \App\Models\Salle::where('nom', request('nomSalle'))->first();
+  $prix_def = $salle->prix ?? 0;
+  $prix_matin = $salle->prix_matin ?? $prix_def;
+  $prix_apres = $salle->prix_apres_midi ?? $prix_def;
+  $prix_journee = $salle->prix_journee ?? $prix_def;
+          @endphp
+
+
             <div class="col-12">
               <label class="form-label">Choisir un créneau</label>
               <div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="reservation_time" id="slot1A" value="07:00-14:00" {{ old('reservation_time')=='07:00-14:00' ? 'checked' : '' }} required>
-                  <label class="form-check-label" for="slot1A">07:00 — 14:00</label>
+                  <label class="form-check-label" for="slot1A">07:00 — 14:00 - Prix : {{ number_format($salle->prix_matin ?? 0, 2, ',', ' ') }} XoF</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="reservation_time" id="slot2A" value="14:00-21:00" {{ old('reservation_time')=='14:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot2A">14:00 — 21:00</label>
+                  <label class="form-check-label" for="slot2A">14:00 — 21:00 - Prix : {{ number_format($salle->prix_apres_midi ?? 0, 2, ',', ' ') }} XoF</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="reservation_time" id="slot3A" value="07:00-21:00" {{ old('reservation_time')=='07:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot3A">07:00 — 21:00</label>
+                  <label class="form-check-label" for="slot3A">07:00 — 21:00 - Prix : {{ number_format($salle->prix_journee ?? 0, 2, ',', ' ') }} XoF</label>
                 </div>
                 @if($errors->has('reservation_time')) <div class="text-danger small mt-1">{{ $errors->first('reservation_time') }}</div> @endif
               </div>
             </div>
 
-            <div>
-              <label for="autorisationMairieA">Autorisation Mairie :</label>
-            <input type="file" name="autorisationMairieA" id="autorisationMairieA" accept="application/pdf" required>
-            </div>
+    <!-- test  -->
 
-            <div>
-              <label for="documentForceA">Document autorisation des forces de l'ordre :</label>
-            <input type="file" name="documentForceA" id="documentForceA" accept="application/pdf" required>
-            </div>
+<!-- test  -->
+
+
+            <div class="md-3">
+            <label for="caution" class="form-label">Capture du payement de la caution (10% du prix)</label>
+            <input type="file" name="caution" id="caution" accept="image/*" required class="form-control">
+          </div>
 
           </div>
 
@@ -680,6 +693,7 @@
       </div>
     </div>
   </div>
+  
 
   <!-- Formulaire de réservation d'admin  -->
  <div id="adminForm" class="d-none mt-3" data-target="adminForm">
@@ -981,6 +995,8 @@ document.getElementById('recepisse')?.addEventListener('blur', fillAssociationFr
     populateCitiesFor('paysA','villeA', @json(old('ville')));
   });
 </script>
+
+
 
 </main>
 <br>

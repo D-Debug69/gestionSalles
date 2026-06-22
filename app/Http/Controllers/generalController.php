@@ -132,10 +132,9 @@ public function downloadReceipt(ReservationSalles $reservation)
             'rccm' => 'required|string',
             'ifu' => 'required|string',
             'details'=>'required|string',
-            'autorisationMairieE' => 'required|mimes:pdf|max:5120',
-            'documentForceE' => 'required|mimes:pdf|max:5120',
             'reservation_date' => 'required|date',
             'reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
+            'caution' => 'required|image|max:5120',
             ];
             //validation
             $validator = \Validator::make($request->all(), $rules);
@@ -165,10 +164,8 @@ public function downloadReceipt(ReservationSalles $reservation)
             return redirect()->back()->withErrors($validator)->withInput();
         }
         $validated = $validator->validated();
-
-        $autorisationPath = $request->file('autorisationMairieE')->store('pdfs', 'public');
-        $documentPath = $request->file('documentForceE')->store('pdfs', 'public');
-
+        $cautionPath = $request->file('caution')->store('cautions', 'public');
+        
         $entreprise = entreprise::create([
             'nomEntreprise' => $validated['nomEntreprise'],
             'typeEntreprise' => $validated['forme'],
@@ -180,8 +177,7 @@ public function downloadReceipt(ReservationSalles $reservation)
             'adressePostaleE' => $validated['adressePostaleE'],
             'rccm' => $validated['rccm'],
             'ifu' => $validated['ifu'],
-            'autorisationMairieE' => $autorisationPath,
-            'documentForceE' => $documentPath,
+            'caution' => $cautionPath,
         ]);
 
         [$start, $end] = explode('-', $validated['reservation_time']);
@@ -233,10 +229,9 @@ if ($salle) {
             'email' => 'required|email',
             'details' => 'required|string|max:255',
             'recepisse' => 'required|string',
-            'autorisationMairieA' => 'required|mimes:pdf|max:5120',
-            'documentForceA' => 'required|mimes:pdf|max:5120',
             'reservation_date' => 'required|date',
             'reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
+            'caution' => 'required|image|max:5120',
             ];
             //validation
             $validator = \Validator::make($request->all(), $rules);
@@ -266,10 +261,10 @@ if ($salle) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
         $validated = $validator->validated();
+        $cautionPath = $request->file('caution')->store('cautions', 'public');
 
-        $autorisationPath = $request->file('autorisationMairieA')->store('pdfs', 'public');
-        $documentPath = $request->file('documentForceA')->store('pdfs', 'public');
 
+       
         $association = association::create([
             'nomAssociation' => $validated['nomAssociation'],
             'typeAssociation' => $validated['forme'],
@@ -281,8 +276,7 @@ if ($salle) {
             'adressePostaleA' => $validated['adressePostaleA'],
             'email' => $validated['email'],
             'recepisse' => $validated['recepisse'],
-            'autorisationMairieA' => $autorisationPath,
-            'documentForceA' => $documentPath,
+            'caution' => $cautionPath,
         ]);
 
         [$start, $end] = explode('-', $validated['reservation_time']);
@@ -322,7 +316,7 @@ if ($salle) {
         return redirect()->back()->withErrors(['error' => 'Type de demande non reconnu.']);
     }
 
-    try {
+    /*try {
         Mail::to($r->email)->send(new ReservationCreated($r));
     } catch (\Throwable $e) {
         Log::error('Échec d\'envoi du mail de réservation : ' . $e->getMessage());
@@ -337,11 +331,43 @@ if ($salle) {
         } catch (\Throwable $e) {
             Log::error('Échec d\'envoi du mail de réservation à ' . $user->email . ' : ' . $e->getMessage());
         }
-    }
+    }*/
 
     return redirect()->back()->with('success', 'Réservation enregistrée avec succès.')->with('otp', $r->otp);
     }
 
+public function uploadReservationDocuments(Request $request, $id)
+{
+    $reservation = ReservationSalles::with(['entreprise', 'association'])->findOrFail($id);
+
+    if ($reservation->entreprise) {
+        $validated = $request->validate([
+            'autorisationMairieE' => 'required|mimes:pdf|max:5120',
+            'documentForceE' => 'required|mimes:pdf|max:5120',
+        ]);
+
+        $reservation->entreprise->autorisationMairieE =
+            $request->file('autorisationMairieE')->store('pdfs', 'public');
+        $reservation->entreprise->documentForceE =
+            $request->file('documentForceE')->store('pdfs', 'public');
+        $reservation->entreprise->save();
+    } elseif ($reservation->association) {
+        $validated = $request->validate([
+            'autorisationMairieA' => 'required|mimes:pdf|max:5120',
+            'documentForceA' => 'required|mimes:pdf|max:5120',
+        ]);
+
+        $reservation->association->autorisationMairieA =
+            $request->file('autorisationMairieA')->store('pdfs', 'public');
+        $reservation->association->documentForceA =
+            $request->file('documentForceA')->store('pdfs', 'public');
+        $reservation->association->save();
+    } else {
+        return redirect()->back()->withErrors(['error' => 'Réservation sans entreprise ni association liée.']);
+    }
+
+    return redirect()->back()->with('success', 'Documents ajoutés à la réservation.');
+}
 
     
     public function adminStoreReservation(Request $request)
@@ -421,6 +447,13 @@ $reservation = ReservationSalles::with(['entreprise', 'association', 'user', 'sa
 
         // Provide approver names to simplify frontend display (may be null)
         $data = $reservation->toArray();
+        //gestion de l'image de caution
+        
+$data['entreprise_caution'] = $reservation->entreprise?->caution;
+$data['association_caution'] = $reservation->association?->caution;
+
+$data['entreprise_caution_url'] = $data['entreprise_caution'] ? Storage::url($data['entreprise_caution']) : null;
+$data['association_caution_url'] = $data['association_caution'] ? Storage::url($data['association_caution']) : null;
         //gestion des pdf
 $data['entreprise_autorisation'] = $reservation->entreprise?->autorisationMairieE;
 $data['entreprise_document_force'] = $reservation->entreprise?->documentForceE;

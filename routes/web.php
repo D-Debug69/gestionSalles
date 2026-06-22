@@ -26,6 +26,10 @@ Route::post('/reservations', [App\Http\Controllers\GeneralController::class, 'st
 Route::post('/reservations', [App\Http\Controllers\GeneralController::class, 'storeReservation'])->name('reservations.store');
 Route::get('/reservations/{id}/json', [App\Http\Controllers\GeneralController::class, 'reservationJson'])->name('reservations.json');
 
+//fournissements des doc plus tard
+Route::post('/reservations/{id}/documents', [App\Http\Controllers\GeneralController::class, 'uploadReservationDocuments'])
+    ->name('reservations.upload-documents');
+
 // salle endpoints: info + calendar events (used by modal/calendar)
 
 Route::get('/salles/{id}/json', [App\Http\Controllers\GeneralController::class, 'salleJson'])->name('salles.json');

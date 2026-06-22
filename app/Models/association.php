@@ -18,7 +18,8 @@ class association extends Model
         'email',
         'recepisse',
         'autorisationMairieA',
-        'documentForceA'
+        'documentForceA',
+        'caution',
     ];
 
     public function reservation(){
