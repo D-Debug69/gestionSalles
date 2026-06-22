@@ -472,23 +472,22 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
             ->get();
 
         $events = $reservations->map(function($r) {
-            // prefer explicit reservation_date + start_time/end_time
-            if (!empty($r->reservation_date) && !empty($r->start_time) && !empty($r->end_time)) {
-                $start = Carbon::parse($r->reservation_date->format('Y-m-d') . ' ' . $r->start_time)->toIso8601String();
-                $end = Carbon::parse($r->reservation_date->format('Y-m-d') . ' ' . $r->end_time)->toIso8601String();
-            } else {
-                // fallback to dateEmission
-                $start = $r->dateEmission ? Carbon::parse($r->dateEmission)->toIso8601String() : null;
-                $end = $start ? Carbon::parse($start)->addHours(2)->toIso8601String() : null;
-            }
+            $label = match($r->reservation_time ?? ($r->start_time . '-' . $r->end_time)) {
+        '07:00-14:00' => 'Matin',
+        '14:00-21:00' => 'Après-midi',
+        '07:00-21:00' => 'Journée',
+        default => 'Réservation',
+    };
 
-            return [
-                'id' => $r->id,
-                'title' => ($r->nom_demandeur ?? $r->nomSalle) . ' — ' . $r->statut,
-                'start' => $start,
-                'end' => $end,
-            ];
-        })->filter()->values();
+    return [
+        'id' => $r->id,
+        'title' => $label,// . ' — ' . ucfirst($r->statut),
+        'start' => $r->reservation_date->format('Y-m-d') . ' ' . $r->start_time,
+        'end' => $r->reservation_date->format('Y-m-d') . ' ' . $r->end_time,
+        'allDay' => false,
+    ];
+
+            })->filter()->values();
 
         return response()->json($events);
     }
@@ -587,7 +586,7 @@ $approvedCount= collect([
             'motifRejet' => 'required|string|max:500',
         ]);
         $reservation->motifRejet = $validated['motifRejet'];
-        $reservation->statut = 'refusé';
+        $reservation->statut = 'rejected';
         $reservation->save();
         $this->notifyReservationStatusChange($reservation);
         
@@ -691,7 +690,7 @@ $approvedCount= collect([
     }
 
     $filter = $request->query('filter');
-    if ($filter && in_array($filter, ['en attente', 'confirmé', 'refusé'])) {
+    if ($filter && in_array($filter, ['en attente', 'confirmé', 'rejected'])) {
         $query->where('statut', $filter);
         $archived = false;
     } elseif ($request->query('archived') === '1') {
