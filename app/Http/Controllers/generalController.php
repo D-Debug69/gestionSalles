@@ -501,16 +501,18 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
         $salle = Salle::findOrFail($id);
 
         $reservations = ReservationSalles::where('nomSalle', $salle->nom)
-            ->whereIn('statut', ['confirmé'])
+            ->whereIn('statut', ['confirmé', 'bloqué'])
             ->get();
 
         $events = $reservations->map(function($r) {
-            $label = match($r->reservation_time ?? ($r->start_time . '-' . $r->end_time)) {
+            $label = $r->statut === 'bloqué' ? 'En cours de traitement' : match($r->reservation_time ?? ($r->start_time . '-' . $r->end_time)) {
         '07:00-14:00' => 'Matin',
         '14:00-21:00' => 'Après-midi',
         '07:00-21:00' => 'Journée',
-        default => 'Réservation',
+        default => 'Réservé',
     };
+
+    $bgColor = $r->statut === 'bloqué' ? '#999999' : 'rgb(18, 129, 33)';
 
     return [
         'id' => $r->id,
@@ -518,6 +520,8 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
         'start' => $r->reservation_date->format('Y-m-d') . ' ' . $r->start_time,
         'end' => $r->reservation_date->format('Y-m-d') . ' ' . $r->end_time,
         'allDay' => false,
+        'backgroundColor' => $bgColor,
+        'borderColor' => $bgColor,
     ];
 
             })->filter()->values();
@@ -525,6 +529,19 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
         return response()->json($events);
     }
 
+    public function step1(Request $request, $id)
+    {
+        $user = Auth::user();
+        if (!$user) return response()->json(['error'=>'Non authentifié'], 401);
+        $role = strtoupper($user->role);
+
+        $reservation = ReservationSalles::findOrFail($id);
+        $reservation->statut='bloqué';
+        $reservation->save();
+        
+        return response()->json(['success'=>true, 'reservation'=>$reservation]);
+
+    }
     public function approveReservation(Request $request, $id)
 {
     $user = Auth::user();

@@ -35,9 +35,10 @@ Route::post('/reservations/{id}/documents', [App\Http\Controllers\GeneralControl
 Route::get('/salles/{id}/json', [App\Http\Controllers\GeneralController::class, 'salleJson'])->name('salles.json');
 Route::get('/salles/{id}/calendar', [App\Http\Controllers\GeneralController::class, 'salleCalendar'])->name('salles.calendar');
     Route::middleware(['auth'])->group(function () {
+Route::post('/reservations/{id}/step1', [App\Http\Controllers\GeneralController::class, 'step1'])->name('reservations.step1');
 Route::post('/reservations/{id}/approve', [App\Http\Controllers\GeneralController::class, 'approveReservation'])->name('reservations.approve');
 Route::post('/reservations/{id}/refuse', [App\Http\Controllers\GeneralController::class, 'refuseReservation'])->name('reservations.refuse');
-Route::get('/reservations/{id}', [App\Http\Controllers\GeneralController::class, 'showReservation'])->name('reservations.show'); // optionnel page complète
+// Route::get('/reservations/{id}', [App\Http\Controllers\GeneralController::class, 'showReservation'])->name('reservations.show'); // optionnel page complète
 Route::delete('/reservations/{id}', [App\Http\Controllers\GeneralController::class, 'deleteReservation'])->name('reservations.destroy');
 });
 //voir les reservations en tant qu'unconnected

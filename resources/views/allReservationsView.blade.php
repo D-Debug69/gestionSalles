@@ -194,7 +194,7 @@
                       @endauth
 
 
-          @if($r->statut === 'en attente') <span class="badge bg-warning text-dark">En attente</span>@elseif($r->statut === 'confirmé') <span class="badge bg-success">Confirmée</span>@elseif($r->statut === 'refusé') <span class="badge bg-danger">Refusée</span>@elseif($r->statut === 'annulée') <span class="badge bg-secondary">Annulée</span>@endif
+          @if($r->statut === 'en attente') <span class="badge bg-warning text-dark">En attente</span>@elseif($r->statut === 'bloqué') <span class="badge border-2 border-success text-dark" style="background-color: transparent;">En cours de traitement.....</span>@elseif($r->statut === 'confirmé') <span class="badge bg-success">Confirmée</span>@elseif($r->statut === 'refusé') <span class="badge bg-danger">Refusée</span>@elseif($r->statut === 'annulée') <span class="badge bg-secondary">Annulée</span>@endif
         </div>
       </div>
     </div>
@@ -306,6 +306,7 @@
       </div>
       <div class="modal-footer">
         @can('accept reservation')
+        <button id="step1Btn" class="btn btn-success d-none">Etape 1</button>
         <button id="approveBtn" class="btn btn-success d-none">Confirmer</button>
         @endcan
         @can('refuse reservation')
@@ -441,18 +442,60 @@ if (autorisationUrl || documentForceUrl || cautionUrl) {
   document.getElementById('docWrapper').style.display = 'none';
 }
 
-      // Approve / Refuse button visibility (REMPLACER LE BLOC EXISTANT)
+      // Approve / Refuse button visibility (----)
 const approveBtn = document.getElementById('approveBtn');
+const step1Btn = document.getElementById('step1Btn');
 const refuseBtn = document.getElementById('refuseBtn');
 if(approveBtn){
   approveBtn.classList.add('d-none');
+}
+if(step1Btn){
+  step1Btn.classList.add('d-none');
 }
 if(refuseBtn){
   refuseBtn.classList.add('d-none');
 }
 
 const allowed = ['CC','DFC','DG','ADMIN','RGS'];
-if (allowed.includes(window.currentUserRole) && data.statut === 'en attente') {
+
+    if(step1Btn && allowed.includes(window.currentUserRole) && data.statut === 'en attente') {
+  step1Btn.classList.remove('d-none');
+  step1Btn.onclick = async () => {
+    step1Btn.disabled = true;
+    try {
+      const result = await step1(data.id);
+      alert('Etape 1 effectuée avec succès');
+      // Ferme le modal et rafraîchis la page
+       const modal = bootstrap.Modal.getInstance(document.getElementById('reservationModal'));
+      modal.hide();
+      location.reload(); // Rafraîchis la page pour voir le statut mis à jour
+    } catch (err) {
+      alert(err.message || 'Erreur lors du refus');
+      refuseBtn.disabled = false;
+    }
+  };}
+
+
+ // Refuse visible pour tous les rôles autorisés
+    if(refuseBtn && allowed.includes(window.currentUserRole) && data.statut === 'en attente'|| data.statut === 'confirmé'|| data.statut === 'bloqué') {
+  refuseBtn.classList.remove('d-none');
+  refuseBtn.onclick = async () => {
+    refuseBtn.disabled = true;
+    try {
+      const result = await refuseReservation(data.id);
+      alert('Réservation refusée avec succès');
+      // Ferme le modal et rafraîchis la page
+      const modal = bootstrap.Modal.getInstance(document.getElementById('reservationModal'));
+      modal.hide();
+      location.reload(); // Rafraîchis la page pour voir le statut mis à jour
+    } catch (err) {
+      alert(err.message || 'Erreur lors du refus');
+      refuseBtn.disabled = false;
+    }
+  };}
+
+
+if (allowed.includes(window.currentUserRole) && data.statut === 'en attente' || data.statut === 'bloqué') {
   const flagName = {
     'CC':'approved_cc','DFC':'approved_dfc','DG':'approved_dg','ADMIN':'approved_admin'
   }[window.currentUserRole];
@@ -478,29 +521,30 @@ if (allowed.includes(window.currentUserRole) && data.statut === 'en attente') {
     };
   }
 
-    // Refuse visible pour tous les rôles autorisés
-    if(refuseBtn){
-  refuseBtn.classList.remove('d-none');
-  refuseBtn.onclick = async () => {
-    refuseBtn.disabled = true;
-    try {
-      const result = await refuseReservation(data.id);
-      alert('Réservation refusée avec succès');
-      // Ferme le modal et rafraîchis la page
-      const modal = bootstrap.Modal.getInstance(document.getElementById('reservationModal'));
-      modal.hide();
-      location.reload(); // Rafraîchis la page pour voir le statut mis à jour
-    } catch (err) {
-      alert(err.message || 'Erreur lors du refus');
-      refuseBtn.disabled = false;
-    }
-  };}
+
 }
 
       // show modal
       const modalEl = new bootstrap.Modal(document.getElementById('reservationModal'));
       modalEl.show();
     });
+
+    async function step1(id) {
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+  const resp = await fetch(`/reservations/${id}/step1`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': token,
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({})
+  });
+
+  const js = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(js.error || 'Erreur serveur');
+  return js;
+}
 
     async function refuseReservation(id) {
   const userRole = window.currentUserRole || '';
