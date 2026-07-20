@@ -132,33 +132,41 @@ public function downloadReceipt(ReservationSalles $reservation)
             'rccm' => 'required|string',
             'ifu' => 'required|string',
             'details'=>'required|string',
-            'reservation_date' => 'required|date',
-            'reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
+            'reservation_dates' => 'required|array',
+            'reservation_dates.*.reservation_date' => 'required|date',
+            'reservation_dates.*.reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
             'caution' => 'required|image|max:5120',
             ];
             //validation
             $validator = \Validator::make($request->all(), $rules);
 
             // Ajout de la règle de conflit
-        $validator->after(function ($validator) use ($request) {
-            [$start, $end] = explode('-', $request->reservation_time);
+        
+$validator->after(function ($validator) use ($request) {
+    foreach ($request->input('reservation_dates', []) as $index => $item) {
+        [$start, $end] = explode('-', $item['reservation_time']);
 
-            $conflict = ReservationSalles::where('nomSalle', $request->nomSalle)
-                ->where('reservation_date', $request->reservation_date)
-                ->where('statut', 'confirmé')
-                ->where(function($q) use ($start, $end) {
-                    $q->whereBetween('start_time', [$start, $end])
-                      ->orWhereBetween('end_time', [$start, $end])
-                      ->orWhere(function($q2) use ($start, $end) {
-                          $q2->where('start_time', '<=', $start)
-                             ->where('end_time', '>=', $end);
-                      });
-                })
-                ->exists();
-                if ($conflict) {
-                $validator->errors()->add('reservation_time', 'Ce créneau est déjà réservé pour cette salle.');
-            }
-        });
+        $conflict = ReservationSalles::where('nomSalle', $request->nomSalle)
+            ->where('reservation_date', $item['reservation_date'])
+            ->where('statut', 'confirmé')
+            ->where(function ($q) use ($start, $end) {
+                $q->whereBetween('start_time', [$start, $end])
+                  ->orWhereBetween('end_time', [$start, $end])
+                  ->orWhere(function ($q2) use ($start, $end) {
+                      $q2->where('start_time', '<=', $start)
+                         ->where('end_time', '>=', $end);
+                  });
+            })
+            ->exists();
+
+        if ($conflict) {
+            $validator->errors()->add(
+                "reservation_dates.$index.reservation_time",
+                "Ce créneau est déjà réservé pour la date {$item['reservation_date']}."
+            );
+        }
+    }
+});
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
@@ -180,7 +188,9 @@ public function downloadReceipt(ReservationSalles $reservation)
             'caution' => $cautionPath,
         ]);
 
-        [$start, $end] = explode('-', $validated['reservation_time']);
+   $firstSlot = $validated['reservation_dates'][0];
+[$start, $end] = explode('-', $firstSlot['reservation_time']);
+
 
         // trouver la salle demandée
 $salle = Salle::where('nom', $validated['nomSalle'])->first();
@@ -188,7 +198,7 @@ $salle = Salle::where('nom', $validated['nomSalle'])->first();
 // déterminer le prix selon le créneau (utilise les nouveaux champs prix_matin/prix_apres_midi/prix_journee)
 $prixReservation = 0;
 if ($salle) {
-    $prixReservation = match($validated['reservation_time']) {
+    $prixReservation = match($firstSlot['reservation_time']) {
         '07:00-14:00' => $salle->prix_matin ?? $salle->prix,
         '14:00-21:00' => $salle->prix_apres_midi ?? $salle->prix,
         '07:00-21:00' => $salle->prix_journee ?? $salle->prix,
@@ -196,12 +206,13 @@ if ($salle) {
     };
 }
 
+
         $r = ReservationSalles::create([
             'statut' => 'en attente',
             'nomSalle' => $validated['nomSalle'],
-            'reservation_date' => $validated['reservation_date'],
-            'start_time' => $start,
-            'end_time' => $end,
+            'reservation_date' => $validated['reservation_dates'][0]['reservation_date'],
+            'start_time' => explode('-', $validated['reservation_dates'][0]['reservation_time'])[0],
+            'end_time' => explode('-', $validated['reservation_dates'][0]['reservation_time'])[1],
             'nom_demandeur' => $validated['nomEntreprise'],
             'telephone' => $validated['telephoneE'],
             'dateInscription' => now(),
@@ -211,6 +222,26 @@ if ($salle) {
             'prix' => $prixReservation,
             'details' => $validated['details'],
         ]);
+
+        
+$slots = [];
+
+foreach ($validated['reservation_dates'] as $item) {
+    [$start, $end] = explode('-', $item['reservation_time']);
+    $slots[] = [
+        'reservation_date' => $item['reservation_date'],
+        'start_time' => $start,
+        'end_time' => $end,
+        'prix' => match($item['reservation_time']) {
+            '07:00-14:00' => $salle->prix_matin ?? $salle->prix,
+            '14:00-21:00' => $salle->prix_apres_midi ?? $salle->prix,
+            '07:00-21:00' => $salle->prix_journee ?? $salle->prix,
+            default => $salle->prix ?? 0,
+        },
+    ];
+}
+
+$r->reservationDates()->createMany($slots);
 
     } 
     elseif ($isAssociation) 
@@ -229,33 +260,44 @@ if ($salle) {
             'email' => 'required|email',
             'details' => 'required|string|max:255',
             'recepisse' => 'required|string',
-            'reservation_date' => 'required|date',
-            'reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
+            'reservation_dates' => 'required|array',
+            'reservation_dates.*.reservation_date' => 'required|date',
+            'reservation_dates.*.reservation_time' => 'required|in:07:00-14:00,14:00-21:00,07:00-21:00',
             'caution' => 'required|image|max:5120',
             ];
             //validation
             $validator = \Validator::make($request->all(), $rules);
 
             // Ajout de la règle de conflit
-        $validator->after(function ($validator) use ($request) {
-            [$start, $end] = explode('-', $request->reservation_time);
+$validator->after(function ($validator) use ($request) {
+    foreach ($request->input('reservation_dates', []) as $index => $item) {
+        if (empty($item['reservation_time']) || empty($item['reservation_date'])) {
+            continue;
+        }
 
-            $conflict = ReservationSalles::where('nomSalle', $request->nomSalle)
-                ->where('reservation_date', $request->reservation_date)
-                ->where('statut', 'confirmé')
-                ->where(function($q) use ($start, $end) {
-                    $q->whereBetween('start_time', [$start, $end])
-                      ->orWhereBetween('end_time', [$start, $end])
-                      ->orWhere(function($q2) use ($start, $end) {
-                          $q2->where('start_time', '<=', $start)
-                             ->where('end_time', '>=', $end);
-                      });
-                })
-                ->exists();
-                if ($conflict) {
-                $validator->errors()->add('reservation_time', 'Ce créneau est déjà réservé pour cette salle.');
-            }
-        });
+        [$start, $end] = explode('-', $item['reservation_time']);
+
+        $conflict = ReservationSalles::where('nomSalle', $request->nomSalle)
+            ->where('reservation_date', $item['reservation_date'])
+            ->where('statut', 'confirmé')
+            ->where(function($q) use ($start, $end) {
+                $q->whereBetween('start_time', [$start, $end])
+                  ->orWhereBetween('end_time', [$start, $end])
+                  ->orWhere(function($q2) use ($start, $end) {
+                      $q2->where('start_time', '<=', $start)
+                         ->where('end_time', '>=', $end);
+                  });
+            })
+            ->exists();
+
+        if ($conflict) {
+            $validator->errors()->add(
+                "reservation_dates.$index.reservation_time",
+                "Ce créneau est déjà réservé pour la date {$item['reservation_date']}."
+            );
+        }
+    }
+});
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
@@ -279,7 +321,9 @@ if ($salle) {
             'caution' => $cautionPath,
         ]);
 
-        [$start, $end] = explode('-', $validated['reservation_time']);
+        $firstSlot = $validated['reservation_dates'][0];
+[$start, $end] = explode('-', $firstSlot['reservation_time']);
+
 
         // trouver la salle demandée
 $salle = Salle::where('nom', $validated['nomSalle'])->first();
@@ -287,7 +331,7 @@ $salle = Salle::where('nom', $validated['nomSalle'])->first();
 // déterminer le prix selon le créneau (utilise les nouveaux champs prix_matin/prix_apres_midi/prix_journee)
 $prixReservation = 0;
 if ($salle) {
-    $prixReservation = match($validated['reservation_time']) {
+    $prixReservation = match($firstSlot['reservation_time']) {
         '07:00-14:00' => $salle->prix_matin ?? $salle->prix,
         '14:00-21:00' => $salle->prix_apres_midi ?? $salle->prix,
         '07:00-21:00' => $salle->prix_journee ?? $salle->prix,
@@ -295,12 +339,13 @@ if ($salle) {
     };
 }
 
+
         $r = ReservationSalles::create([
             'statut' => 'en attente',
             'nomSalle' => $validated['nomSalle'],
-            'reservation_date' => $validated['reservation_date'],
-            'start_time' => $start,
-            'end_time' => $end,
+            'reservation_date' => $validated['reservation_dates'][0]['reservation_date'],
+            'start_time' => explode('-', $validated['reservation_dates'][0]['reservation_time'])[0],
+            'end_time' => explode('-', $validated['reservation_dates'][0]['reservation_time'])[1],
             'nom_demandeur' => $validated['nomAssociation'],
             'telephone' => $validated['telephoneA'],
             'email' => $validated['email'],
@@ -312,11 +357,29 @@ if ($salle) {
             'details'=>$validated['details'],
         ]);
 
+        $slots = [];
+
+    foreach ($validated['reservation_dates'] as $item) {
+        [$start, $end] = explode('-', $item['reservation_time']);
+        $slots[] = [
+        'reservation_date' => $item['reservation_date'],
+        'start_time' => $start,
+        'end_time' => $end,
+        'prix' => match($item['reservation_time']) {
+            '07:00-14:00' => $salle->prix_matin ?? $salle->prix,
+            '14:00-21:00' => $salle->prix_apres_midi ?? $salle->prix,
+            '07:00-21:00' => $salle->prix_journee ?? $salle->prix,
+            default => $salle->prix ?? 0,
+        },
+    ];
+}
+$r->reservationDates()->createMany($slots);
+
     } else {
         return redirect()->back()->withErrors(['error' => 'Type de demande non reconnu.']);
     }
 
-    /*try {
+    try {
         Mail::to($r->email)->send(new ReservationCreated($r));
     } catch (\Throwable $e) {
         Log::error('Échec d\'envoi du mail de réservation : ' . $e->getMessage());
@@ -331,10 +394,13 @@ if ($salle) {
         } catch (\Throwable $e) {
             Log::error('Échec d\'envoi du mail de réservation à ' . $user->email . ' : ' . $e->getMessage());
         }
-    }*/
+    }
 
     return redirect()->back()->with('success', 'Réservation enregistrée avec succès.')->with('otp', $r->otp);
     }
+
+
+
 
 public function uploadReservationDocuments(Request $request, $id)
 {
@@ -411,7 +477,7 @@ public function searchReservations(Request $request){
     $data = $request->validate([
         'otp' => 'required|digits:6',
     ]);
-$reservation = ReservationSalles::with(['entreprise', 'association', 'user', 'salle'])
+$reservation = ReservationSalles::with(['entreprise', 'association', 'user', 'salle','reservationDates'])
     ->where('otp', $data['otp'])
     ->first();
     if (!$reservation) {
@@ -442,7 +508,7 @@ $reservation = ReservationSalles::with(['entreprise', 'association', 'user', 'sa
 
     public function reservationJson($id)
 {
-        $reservation = ReservationSalles::with(['user','salle.ville','entreprise','association','approvedCcBy','approvedDfcBy','approvedDgBy','approvedAdminBy'])
+        $reservation = ReservationSalles::with(['user','salle.ville','entreprise','association','approvedCcBy','approvedDfcBy','approvedDgBy','approvedAdminBy','reservationDates'])
                         ->findOrFail($id);
 
         // Provide approver names to simplify frontend display (may be null)

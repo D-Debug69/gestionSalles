@@ -104,15 +104,23 @@
                 <dt class="col-sm-4">Salle demandée</dt>
                 <dd class="col-sm-8">{{ $reservation->nomSalle ?? 'Non renseignée' }}</dd>
 
-                <dt class="col-sm-4">Date voulue</dt>
-                  <dd class="col-sm-8">
-                    {{ $reservation->reservation_date ? $reservation->reservation_date->format('d/m/Y') : 'Non renseignée' }}
-                  </dd>
+                <dt class="col-sm-4">Dates voulues</dt>
+<dd class="col-sm-8">
+  @if($reservation->reservationDates->isNotEmpty())
+    <ul class="mb-0">
+      @foreach($reservation->reservationDates as $slot)
+        <li>
+          {{ $slot->reservation_date ? $slot->reservation_date->format('d/m/Y') : $slot->reservation_date }}
+          — {{ $slot->start_time }} à {{ $slot->end_time }}
+        </li>
+      @endforeach
+    </ul>
+  @else
+    {{ $reservation->reservation_date ? $reservation->reservation_date->format('d/m/Y') : 'Non renseignée' }}
+  @endif
+</dd>
 
-                <dt class="col-sm-4">Heure voulue</dt>
-                  <dd class="col-sm-8">
-                    {{ $reservation->start_time && $reservation->end_time? $reservation->start_time . ' - ' . $reservation->end_time: 'Non renseignée' }}
-                  </dd>
+                
 
                 <dt class="col-sm-4">Code OTP</dt>
                 <dd class="col-sm-8">{{ $reservation->otp ?? '—' }}</dd>

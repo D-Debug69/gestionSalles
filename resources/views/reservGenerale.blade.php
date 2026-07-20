@@ -459,14 +459,6 @@
               @endif
             </div>
 
-            <div class="col-md-6">
-              <label for="reservation_date" class="form-label">Date souhaitée</label>
-                <input type="date" name="reservation_date" id="reservation_date" class="form-control {{ $errors->has('reservation_date') ? 'is-invalid' : '' }}" value="{{ old('reservation_date') }}" min="{{ now()->addDays(7)->format('Y-m-d') }}"required>
-              @if($errors->has('reservation_date')) 
-                <div class="invalid-feedback">{{ $errors->first('reservation_date') }}</div> 
-              @endif
-            </div>
-
            @php
   $salle = \App\Models\Salle::where('nom', request('nomSalle'))->first();
   $prix_def = $salle->prix ?? 0;
@@ -476,24 +468,41 @@
           @endphp
 
 
-            <div class="col-12">
-              <label class="form-label">Choisir un créneau</label>
-              <div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="reservation_time" id="slot1" value="07:00-14:00" {{ old('reservation_time')=='07:00-14:00' ? 'checked' : '' }} required>
-                  <label class="form-check-label" for="slot1">07:00 — 14:00 - Prix : {{ number_format($prix_matin, 2, ',', ' ') }} XoF</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="reservation_time" id="slot2" value="14:00-21:00" {{ old('reservation_time')=='14:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot2">14:00 — 21:00 - Prix : {{ number_format($prix_apres, 2, ',', ' ') }} XoF</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="reservation_time" id="slot3" value="07:00-21:00" {{ old('reservation_time')=='07:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot3">07:00 — 21:00 - Prix : {{ number_format($prix_journee, 2, ',', ' ') }} XoF</label>
-                </div>
-                @if($errors->has('reservation_time')) <div class="text-danger small mt-1">{{ $errors->first('reservation_time') }}</div> @endif
-              </div>
-            </div>
+<div id="reservationSlotsE" class="mb-3">
+  <div class="reservation-slot row g-3 align-items-end" data-index="0">
+    <div class="col-md-5">
+      <label class="form-label">Date souhaitée</label>
+      <input type="date"
+             name="reservation_dates[0][reservation_date]"
+             class="form-control"
+             min="{{ now()->addDays(7)->format('Y-m-d') }}"
+             required>
+    </div>
+
+    <div class="col-md-5">
+      <label class="form-label">Créneau</label>
+      <select name="reservation_dates[0][reservation_time]"
+              class="form-select"
+              required>
+        <option value="">Sélectionner un créneau</option>
+        <option value="07:00-14:00">07:00 — 14:00</option>
+        <option value="14:00-21:00">14:00 — 21:00</option>
+        <option value="07:00-21:00">07:00 — 21:00</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <button type="button" class="btn btn-danger btn-sm remove-slot w-100" style="display:none;">
+        Supprimer
+      </button>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="addReservationSlotE" class="btn btn-outline-primary btn-sm mb-3">
+  Ajouter une date
+</button>
+
 
             <div class="md-3">
             <label for="caution" class="form-label">Capture du payement de la caution (10% du prix)</label>
@@ -637,13 +646,7 @@
 
             
 
-            <div class="col-md-6">
-              <label for="reservation_date" class="form-label">Date souhaitée</label>
-                <input type="date" name="reservation_date" id="reservation_date" class="form-control {{ $errors->has('reservation_date') ? 'is-invalid' : '' }}" value="{{ old('reservation_date') }}" min="{{ now()->addDays(7)->format('Y-m-d') }}"required>
-              @if($errors->has('reservation_date')) 
-                <div class="invalid-feedback">{{ $errors->first('reservation_date') }}</div> 
-              @endif
-            </div>
+            
 
           @php
   $salle = \App\Models\Salle::where('nom', request('nomSalle'))->first();
@@ -654,24 +657,41 @@
           @endphp
 
 
-            <div class="col-12">
-              <label class="form-label">Choisir un créneau</label>
-              <div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="reservation_time" id="slot1A" value="07:00-14:00" {{ old('reservation_time')=='07:00-14:00' ? 'checked' : '' }} required>
-                  <label class="form-check-label" for="slot1A">07:00 — 14:00 - Prix : {{ number_format($salle->prix_matin ?? 0, 2, ',', ' ') }} XoF</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="reservation_time" id="slot2A" value="14:00-21:00" {{ old('reservation_time')=='14:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot2A">14:00 — 21:00 - Prix : {{ number_format($salle->prix_apres_midi ?? 0, 2, ',', ' ') }} XoF</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="reservation_time" id="slot3A" value="07:00-21:00" {{ old('reservation_time')=='07:00-21:00' ? 'checked' : '' }}>
-                  <label class="form-check-label" for="slot3A">07:00 — 21:00 - Prix : {{ number_format($salle->prix_journee ?? 0, 2, ',', ' ') }} XoF</label>
-                </div>
-                @if($errors->has('reservation_time')) <div class="text-danger small mt-1">{{ $errors->first('reservation_time') }}</div> @endif
-              </div>
-            </div>
+            <div id="reservationSlotsA" class="mb-3">
+  <div class="reservation-slot row g-3 align-items-end" data-index="0">
+    <div class="col-md-5">
+      <label class="form-label">Date souhaitée</label>
+      <input type="date"
+             name="reservation_dates[0][reservation_date]"
+             class="form-control"
+             min="{{ now()->addDays(7)->format('Y-m-d') }}"
+             required>
+    </div>
+
+    <div class="col-md-5">
+      <label class="form-label">Créneau</label>
+      <select name="reservation_dates[0][reservation_time]"
+              class="form-select"
+              required>
+        <option value="">Sélectionner un créneau</option>
+        <option value="07:00-14:00">07:00 — 14:00</option>
+        <option value="14:00-21:00">14:00 — 21:00</option>
+        <option value="07:00-21:00">07:00 — 21:00</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <button type="button" class="btn btn-danger btn-sm remove-slot w-100" style="display:none;">
+        Supprimer
+      </button>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="addReservationSlotA" class="btn btn-outline-primary btn-sm mb-3">
+  Ajouter une date
+</button>
+
 
     <!-- test  -->
 
@@ -874,6 +894,7 @@
   })();
 </script>
 
+<!--Script d'apparition du formulaire d'admin? -->
 <script>
 (function(){
   const btn = document.getElementById('toggleAdminBtn');
@@ -904,6 +925,83 @@
     }
   });
 })();
+</script>
+
+<!--Script du multi-dates -->
+<script>
+function initReservationSlots(slotContainerId, addBtnId) {
+  const slotContainer = document.getElementById(slotContainerId);
+  const addBtn = document.getElementById(addBtnId);
+  if (!slotContainer || !addBtn) return;
+
+  function updateRemoveButtons() {
+    const buttons = slotContainer.querySelectorAll('.remove-slot');
+    buttons.forEach((btn, index) => {
+      btn.style.display = index === 0 ? 'none' : 'block';
+    });
+  }
+
+  function createSlot(index) {
+    const row = document.createElement('div');
+    row.className = 'reservation-slot row g-3 align-items-end';
+    row.dataset.index = index;
+    row.innerHTML = `
+      <div class="col-md-5">
+        <label class="form-label">Date souhaitée</label>
+        <input type="date"
+               name="reservation_dates[${index}][reservation_date]"
+               class="form-control"
+               min="${new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().slice(0,10)}"
+               required>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Créneau</label>
+        <select name="reservation_dates[${index}][reservation_time]"
+                class="form-select"
+                required>
+          <option value="">Sélectionner un créneau</option>
+          <option value="07:00-14:00">07:00 — 14:00</option>
+          <option value="14:00-21:00">14:00 — 21:00</option>
+          <option value="07:00-21:00">07:00 — 21:00</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger btn-sm remove-slot w-100">
+          Supprimer
+        </button>
+      </div>
+    `;
+    row.querySelector('.remove-slot').addEventListener('click', () => {
+      row.remove();
+      refreshSlotIndexes();
+      updateRemoveButtons();
+    });
+    return row;
+  }
+
+  function refreshSlotIndexes() {
+    const slots = slotContainer.querySelectorAll('.reservation-slot');
+    slots.forEach((row, index) => {
+      row.dataset.index = index;
+      row.querySelector('input[type="date"]').name = `reservation_dates[${index}][reservation_date]`;
+      row.querySelector('select').name = `reservation_dates[${index}][reservation_time]`;
+    });
+  }
+
+  addBtn.addEventListener('click', () => {
+    const index = slotContainer.querySelectorAll('.reservation-slot').length;
+    const newSlot = createSlot(index);
+    slotContainer.appendChild(newSlot);
+    updateRemoveButtons();
+  });
+
+  updateRemoveButtons();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initReservationSlots('reservationSlotsE', 'addReservationSlotE');
+  initReservationSlots('reservationSlotsA', 'addReservationSlotA');
+});
 </script>
 
 <!--Script du lookup --> 

@@ -50,6 +50,11 @@ class ReservationSalles extends Model
     ];
 
 
+    public function reservationDates()
+    {
+        return $this->hasMany(ReservationSalleDate::class, 'reservation_salle_id');
+    }
+    
     public function salle()
     {
         return $this->belongsTo(Salle::class, 'nomSalle', 'nom');

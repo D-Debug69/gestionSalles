@@ -266,6 +266,7 @@
       <div class="modal-body">
         <div id="resContent">
           <p><strong>Salle demandée:</strong> <span id="resSalle">—</span></p>
+          <p><strong>Date(s) de réservation:</strong> <span id="resDates">—</span></p>
           <p><strong>Demandeur :</strong> <span id="resNom">—</span></p>
           <p><strong>Motif de la réservation :</strong> <span id="resDetails">—</span></p>
           <p><strong>Email :</strong> <span id="resEmail">—</span></p>
@@ -351,6 +352,21 @@
       // Téléphone: prefer reservation telephone, then related user telephone or phone
       const phone = data.telephone || (data.user && (data.user.telephone || data.user.phone)) || '—';
       document.getElementById('resPhone').textContent = phone;
+
+      //dates
+      const datesEl = document.getElementById('resDates');
+if (data.reservationDates && data.reservationDates.length) {
+  datesEl.innerHTML = data.reservationDates.map(slot => {
+    const date = slot.reservation_date
+      ? new Date(slot.reservation_date).toLocaleDateString('fr-FR')
+      : '—';
+    return `<div>${date} — ${slot.start_time} à ${slot.end_time}</div>`;
+  }).join('');
+} else {
+  datesEl.textContent = data.reservation_date
+    ? `${new Date(data.reservation_date).toLocaleDateString('fr-FR')} — ${data.start_time || '—'} à ${data.end_time || '—'}`
+    : '—';
+}
 
       //const detailsEl = document.getElementById('resDetails');
        // if (detailsEl) detailsEl.textContent = data.details ?? '—';
