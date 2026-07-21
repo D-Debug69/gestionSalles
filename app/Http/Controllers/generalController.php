@@ -11,6 +11,7 @@ use App\Models\Salle;
 use App\Models\entreprise;
 use App\Models\association;
 use App\Models\ReservationSalles;
+use App\Models\ActivityLog;
 use App\Mail\ReservationCreated;
 use App\Mail\AdminReservationCreated;
 use App\Mail\ReservationStatusChanged;
@@ -60,6 +61,16 @@ public function downloadPdf(ReservationSalles $reservation)
         ? ($reservation->start_time >= '07:00:00' && $reservation->end_time <= '14:00:00' ? 'matin' : 'après-midi')
         : 'N/C';
 
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Téléchargement PDF réservation',
+        'description' => 'Téléchargement du PDF pour réservation #' . $reservation->id,
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     $pdf = Pdf::loadView('pdf', compact(
         'reservation',
         'clientNom',
@@ -85,6 +96,16 @@ public function downloadReceipt(ReservationSalles $reservation)
 
     $generatedAt = now();
 
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Téléchargement reçu réservation',
+        'description' => 'Téléchargement du reçu pour réservation #' . $reservation->id,
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     $pdf = Pdf::loadView('recu', [
         'reservation' => $reservation,
         'generatedAt' => $generatedAt,
@@ -105,6 +126,16 @@ public function downloadReceipt(ReservationSalles $reservation)
     $reservation->statut = 'annulée';
     $reservation->save();
     $this->notifyReservationStatusChange($reservation);
+
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Annulation réservation',
+        'description' => 'Réservation #' . $reservation->id . ' annulée',
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
 
     return redirect()->back()->with('success', 'La réservation a bien été annulée.');
     }
@@ -396,6 +427,16 @@ $r->reservationDates()->createMany($slots);
         }
     }
 
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Création réservation',
+        'description' => 'Réservation #' . $r->id . ' créée pour ' . ($r->nom_demandeur ?? 'client inconnu'),
+        'target_type' => 'ReservationSalles',
+        'target_id' => $r->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     return redirect()->back()->with('success', 'Réservation enregistrée avec succès.')->with('otp', $r->otp);
     }
 
@@ -432,6 +473,16 @@ public function uploadReservationDocuments(Request $request, $id)
         return redirect()->back()->withErrors(['error' => 'Réservation sans entreprise ni association liée.']);
     }
 
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Upload documents réservation',
+        'description' => 'Documents ajoutés à la réservation #' . $reservation->id,
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     return redirect()->back()->with('success', 'Documents ajoutés à la réservation.');
 }
 
@@ -464,6 +515,16 @@ public function uploadReservationDocuments(Request $request, $id)
         // 'email' => $validated['email'],
         'details' => $validated['details'],
         'dateInscription' => now(),
+    ]);
+
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Création réservation (admin)',
+        'description' => 'Réservation #' . $reservation->id . ' créée et confirmée par admin',
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
     ]);
 
 
@@ -605,6 +666,16 @@ $data['association_document_force_url'] = $data['association_document_force'] ? 
         $reservation->statut='bloqué';
         $reservation->save();
         
+        ActivityLog::create([
+            'user_id' => $user->id,
+            'action' => 'Blocage réservation',
+            'description' => 'Réservation #' . $reservation->id . ' mise en statut bloqué',
+            'target_type' => 'ReservationSalles',
+            'target_id' => $reservation->id,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+
         return response()->json(['success'=>true, 'reservation'=>$reservation]);
 
     }
@@ -644,6 +715,16 @@ $reservation = ReservationSalles::findOrFail($id);
     $reservation->save();
     $this->notifyReservationStatusChange($reservation);
 
+    ActivityLog::create([
+        'user_id' => $user->id,
+        'action' => 'Approbation réservation (admin)',
+        'description' => 'Admin #' . $user->id . ' a approuvé et confirmé la réservation #' . $reservation->id,
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     return response()->json(['success' => true, 'reservation' => $reservation]);
 }
 
@@ -663,6 +744,16 @@ $reservation = ReservationSalles::findOrFail($id);
     $reservation->{$m['at']} = now();
     $reservation->save();
 
+    ActivityLog::create([
+        'user_id' => $user->id,
+        'action' => 'Approbation réservation',
+        'description' => $role . ' #' . $user->id . ' a approuvé la réservation #' . $reservation->id,
+        'target_type' => 'ReservationSalles',
+        'target_id' => $reservation->id,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     // Si 3 approuvés le statut est confirmé
 $approvedCount= collect([
     $reservation->approved_cc,
@@ -676,6 +767,16 @@ $approvedCount= collect([
         $reservation->dateTraitement = now();
         $reservation->save();
         $this->notifyReservationStatusChange($reservation);
+
+        ActivityLog::create([
+            'user_id' => $user->id,
+            'action' => 'Confirmation réservation',
+            'description' => 'Réservation #' . $reservation->id . ' confirmée après approbations',
+            'target_type' => 'ReservationSalles',
+            'target_id' => $reservation->id,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
     }
 
    
@@ -706,6 +807,16 @@ $approvedCount= collect([
         $reservation->save();
         $this->notifyReservationStatusChange($reservation);
         
+        ActivityLog::create([
+            'user_id' => $user->id,
+            'action' => 'Refus réservation',
+            'description' => 'Réservation #' . $reservation->id . ' refusée par admin. Motif: ' . $validated['motifRejet'],
+            'target_type' => 'ReservationSalles',
+            'target_id' => $reservation->id,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
+        
         return response()->json([
             'success' => true,
             'message' => 'Réservation refusée',
@@ -726,6 +837,16 @@ $approvedCount= collect([
         
         $reservation = ReservationSalles::findOrFail($id);
         $reservation->delete();
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'Suppression réservation',
+            'description' => 'Réservation #' . $reservation->id . ' supprimée',
+            'target_type' => 'ReservationSalles',
+            'target_id' => $reservation->id,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+        ]);
 
         return redirect()->route('allReservationsView')->with('success', 'Réservation supprimée !');
     }

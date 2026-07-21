@@ -245,7 +245,7 @@
     </div>
 
    <div class="container mt-4">
-    @if($reservation->statut === 'en attente')
+    @if($reservation->statut === 'en attente' || $reservation->statut === 'bloqué')
   
         <div class="mb-3">
           <button type="button" id="toggleDocFormBtn" class="btn btn-primary" aria-expanded="false">
