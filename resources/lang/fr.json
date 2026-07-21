@@ -1,0 +1,16 @@
+{
+    "Showing": "Affichage de",
+    "to": "à",
+    "of": "de",
+    "results": "résultats",
+    "Pagination Navigation": "Navigation de pagination",
+    "Go to page :page": "Aller à la page :page",
+    "Not Found": "Non trouvé",
+    "Forbidden": "Interdit",
+    "Unauthorized": "Non autorisé",
+    "Page Expired": "Page expirée",
+    "Too Many Attempts.": "Trop de tentatives.",
+    "Whoops! Something went wrong.": "Oups ! Une erreur est survenue.",
+    "Sorry, the page you are looking for could not be found.": "Désolé, la page que vous recherchez est introuvable.",
+    "Sorry, you are forbidden from accessing this page.": "Désolé, l'accès à cette page est interdit."
+}

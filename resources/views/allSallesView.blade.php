@@ -25,7 +25,7 @@
   height: 220px;
   background-image:
     linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.05)),
-    url('{{ asset("images/header.jpg") }}');
+    url('{{ asset("images/cbc.jpeg") }}');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -34,7 +34,38 @@
   padding: 1rem;
   margin-top: -100px;
 }
+@guest
+.hero {
+      min-height: 60vh;
+      background: linear-gradient(180deg, rgba(13,110,253,0.85), rgba(13,110,253,0.55)),
+                  url('{{ asset("images/cbc.jpeg") }}') center/cover no-repeat;
+      color: #fff;
+      display: flex;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      max-width: 540px;
+    }
+    .feature-card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+    }
+    .footer {
+  background: #0d6efd;
+  color: #fff;
+  padding: 2rem 0;
+  margin-top: 2rem;
+}
+@endguest
 
+
+@auth
 .sidebar {
   position: fixed;
   top: 0;
@@ -83,20 +114,68 @@
   .sidebar.show { transform: translateX(0); }
   .content { margin-left: 0; }
 }
+@endauth
     </style>
 </head>
 <body>
+  @auth
     @include('partials.sidebar')
-
+      @include('partials.header')
 <button id="sidebarToggle" class="btn btn-sm btn-outline-secondary sidebar-toggle" aria-controls="mainSidebar" aria-expanded="true">☰</button>
+  @endauth
 
   @php
       $headerTitle = auth()->check() && in_array(auth()->user()->role, ['admin','rgs','dg'])
           ? 'CBC- Gestion des Salles'
           : 'Utilisateur - Bienvenue au portail du CBC';
   @endphp
-  @include('partials.header', ['title' => $headerTitle])
-  
+  @guest 
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="{{ route('accueil') }}">CBC Portail</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link" href="{{ route('accueil') }}">Accueil</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="{{ route('home') }}">Salles</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ route('reservations.form') }}">Réservations</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Contact</a>
+          </li>
+        </ul>
+        <div class="d-flex ms-lg-3 mt-3 mt-lg-0">
+          <a href="{{ route('login') }}" class="btn btn-light btn-sm">Se connecter</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <span class="badge bg-warning text-dark mb-3">Réservation entreprise & association</span>
+          <h1>Bienvenue sur le portail CBC</h1>
+          <p>Consultez toutes les salles disponibles et réservez en ligne rapidement.</p>
+          <div class="d-flex gap-2">
+            <a href="{{ route('accueil') }}" class="btn btn-light btn-lg">Accueil</a>
+            <a href="{{ route('reservations.form') }}" class="btn btn-outline-light btn-lg">Voir mes reservations</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  @endguest
 
 <main class="content">
   <!-- le contenu existant de la page -->
@@ -109,12 +188,13 @@
       </div>
     @endcan
   @endauth
+  <br>
 
   <div class="row g-3">
     @forelse($pays as $p)
       <div class="col-sm-6 col-md-4 col-lg-3">
         <div class="card card-overview shadow-sm">
-          <img src="{{ asset('images/header.jpg') }}" border="20px" class="card-img-top" alt="{{ $p->nom }}">
+          <img src="{{ asset('images/cbc.jpeg') }}" border="20px" class="card-img-top" alt="{{ $p->nom }}">
           <div class="card-body">
             <h6 class="card-title">{{ $p->nom }}</h6>
             <p class="h4 mb-2">{{ $p->villes->count() }} villes</p>
@@ -136,7 +216,7 @@
                   <form method="POST" action="{{ route('pays.destroy', $p->id) }}" style="display:inline;">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer</button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')">Supprimer le pays</button>
                   </form>
                 @endcan
               @endauth
@@ -180,21 +260,25 @@
                               <!-- Photo de la salle -->
                               <img src="{{ $salle->image_url }}" alt="{{ $salle->nom }}" style="width: 30px; height: 30px; margin-right: 10px; object-fit: cover;">
                               <!-- Détails de la salle -->
-                              <span>{{ $salle->nom }} (Capacité: {{ $salle->capacite ?? 'N/A' }}, Prix: {{ $salle->prix ?? 'N/A' }}, Équipements: {{ $salle->equipements ?? 'N/A' }})</span>
+                              <span>{{ $salle->nom }} (Capacité: {{ $salle->capacite ?? 'N/A' }}, Prix matin: {{ $salle->prix_matin ?? 'N/A' }}, Prix après-midi: {{ $salle->prix_apres_midi ?? 'N/A' }}, Prix journée: {{ $salle->prix_journee ?? 'N/A' }}, Équipements: {{ $salle->equipements ?? 'N/A' }})</span>
 
                             @guest
-                              <a href="{{ route('reservGenerale', ['salle_id' => $salle->id]) }}" class="btn btn-sm btn-outline-primary">Réserver</a>
+                              <button type="button" class="btn btn-sm btn-outline-primary" onclick="openSalleModal({{ $salle->id }})">Voir</button>
                             @endguest
+
+                            @can('create reservation')
+                              <a href="{{ route('reservGenerale', ['salle_id' => $salle->id, 'nomSalle' => $salle->nom]) }}" class="btn btn-sm btn-outline-success ms-2">Réserver</a>
+                            @endcan
                             </div>
                           @endforeach
                         </div>
                       @endif
 
                       <!-- Boutons modifier/supprimer pour la ville -->
-                      @auth
-                        @can('edit ville')
+                      @auth                 
+                        @can('update ville')
                           <div class="d-flex gap-2">
-                            <a href="{{ route('ville.update', $ville->id) }}" class="btn btn-sm btn-outline-warning">Modifier Ville</a>
+                            <a href="{{ route('ville.edit', $ville->id) }}" class="btn btn-sm btn-outline-warning">Modifier Ville</a>
                         @endcan
                         @can('delete ville')  
                             <form method="POST" action="{{ route('ville.destroy', $ville->id) }}" style="display:inline;">
@@ -222,14 +306,39 @@
   </div>
 @endforeach
     
+<!-- Salle details + calendar modal (used by Voir buttons) -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+
+<div class="modal fade" id="salleModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="salleModalTitle">Salle</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="salleDetails" class="mb-3"></div>
+
+          <a id="reserveLink" href="#" class="btn btn-primary">Réserver</a>
+
+        <hr>
+        <div id="salleCalendar"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 </main>
 
 
-
-  <footer class="text-muted small py-3">
-        © 2026 GestionSalles — Interface admin
-      </footer>
-
+@guest
+  <footer class="footer py-4 mt-5">
+  © 2026 GestionSalles — Interface admin
+</footer>
+@endguest
   <script>
         (function(){
   const sidebar = document.getElementById('mainSidebar');
@@ -272,7 +381,73 @@
   });
 })();
   </script>
-</body>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+  let salleCalendar = null;
+  function openSalleModal(salleId) {
+    fetch(`/salles/${salleId}/json`)
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('salleModalTitle').textContent = data.nom || 'Salle';
+        document.getElementById('salleDetails').innerHTML = `
+          <div class="row g-3">
+            <div class="col-md-4"><img src="${data.image_url}" style="width:100%;height:220px;object-fit:cover"></div>
+            <div class="col-md-8">
+              <p><strong>Capacité:</strong> ${data.capacite || 'N/A'}</p>
+              <p><strong>Prix:</strong> ${data.prix ? data.prix + ' XOF' : 'N/A'}</p>
+              <p><strong>Équipements:</strong> ${data.equipements || 'N/A'}</p>
+              <p><strong>Ville:</strong> ${data.ville || 'N/A'}</p>
+            </div>
+          </div>
+        `;
+        document.getElementById('reserveLink').href = `/reservGenerale?salle_id=${salleId}&nomSalle=${encodeURIComponent(data.nom)}`;
+
+        // render calendar
+        const calendarEl = document.getElementById('salleCalendar');
+        if (salleCalendar) {
+          salleCalendar.destroy();
+          salleCalendar = null;
+        }
+        salleCalendar = new FullCalendar.Calendar(calendarEl, {
+          locale: 'fr',
+  initialView: 'timeGridWeek',
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'timeGridWeek, dayGridMonth'
+  },
+  displayEventTime: false,
+  allDaySlot: true,
+  slotMinTime: '07:00:00',
+  slotMaxTime: '21:00:00',
+  slotDuration: '07:00:00',
+  slotLabelInterval: '07:00:00',
+  eventSources: [
+    {
+      url: `/salles/${salleId}/calendar`,
+      method: 'GET',
+      failure: () => { alert('Erreur de chargement des événements'); }
+    }
+  ],
+  height: 200,
+  eventDisplay: 'block',
+});
+
+
+        salleCalendar.render();
+
+        const modal = new bootstrap.Modal(document.getElementById('salleModal'));
+        modal.show();
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Impossible de charger les informations de la salle.');
+      });
+  }
+  </script>
+</body>
 </html>

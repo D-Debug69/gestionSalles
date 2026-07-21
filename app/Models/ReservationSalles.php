@@ -9,7 +9,11 @@ class ReservationSalles extends Model
 {
     protected $fillable = [
         'statut',
+        'otp',
         'nomSalle',
+        'reservation_date',
+        'start_time',
+        'end_time',
         'dateInscription',
         'dateEmission',
         'dateTraitement',
@@ -34,15 +38,23 @@ class ReservationSalles extends Model
         'approved_admin',
         'approved_admin_by',
         'approved_admin_at',
+        'prix',
     ];
 
     protected $casts = [
         'dateInscription' => 'datetime',
         'dateEmission' => 'datetime',
         'dateTraitement' => 'datetime',
+        'reservation_date' => 'date',
+        'prix' => 'decimal:2',
     ];
 
 
+    public function reservationDates()
+    {
+        return $this->hasMany(ReservationSalleDate::class, 'reservation_salle_id');
+    }
+    
     public function salle()
     {
         return $this->belongsTo(Salle::class, 'nomSalle', 'nom');

@@ -23,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('reservation_salles', function (Blueprint $table) {
-            $table->dropColumn('nom_demandeur');
-        });
+        if (Schema::hasColumn('reservation_salles', 'nom_demandeur')) {
+            Schema::table('reservation_salles', function (Blueprint $table) {
+                $table->dropColumn('nom_demandeur');
+            });
+        }
     }
 };

@@ -19,7 +19,8 @@ class entreprise extends Model
         'rccm',
         'ifu',
         'autorisationMairieE',
-        'documentForceE'
+        'documentForceE',
+        'caution',
         
     ];
     

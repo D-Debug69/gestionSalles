@@ -23,6 +23,7 @@ Schema::create('entreprises', function (Blueprint $table) {
     $table->string('adressePostaleE')->nullable();
     $table->string('rccm')->nullable();
     $table->string('ifu')->nullable();
+    $table->string('caution')->nullable();
     $table->string('autorisationMairieE')->nullable();
     $table->string('documentForceE')->nullable();
     $table->timestamps();

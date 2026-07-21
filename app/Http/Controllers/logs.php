@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\ville;
+use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Hash;
 
 
@@ -16,6 +17,15 @@ class logs extends Controller
 
     if (Auth::attempt($credentials, $request->filled('remember'))) {
         $request->session()->regenerate();
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'Connexion',
+            'description' => 'Connexion réussie pour ' . Auth::user()->email,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
         return redirect()->intended('/adminView');
     }
     return back()->withErrors(['email' => 'Identifiants incorrects'])->withInput();
@@ -63,7 +73,7 @@ public function destroy($id)
 {
     $user = User::findOrFail($id);
 
-    if (auth()->user()->role !== 'admin') {
+    if (auth()->user()->role !== 'Admin') {
         abort(403, 'Accès interdit');
     }
 
@@ -77,6 +87,14 @@ public function destroy($id)
 }
 
 public function logout(){
+    ActivityLog::create([
+        'user_id' => Auth::id(),
+        'action' => 'Déconnexion',
+        'description' => 'Déconnexion de ' . Auth::user()?->email,
+        'ip_address' => request()->ip(),
+        'user_agent' => request()->userAgent(),
+    ]);
+
     Auth::logout();
     return redirect('/');
 }

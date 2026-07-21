@@ -15,7 +15,7 @@
   height: 220px;
   background-image:
     linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.05)),
-    url('{{ asset("images/header.jpg") }}');
+    url('{{ asset("images/cbc.jpeg") }}');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -87,9 +87,9 @@
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Tableau de bord</h1>
         @if (auth()->check() && auth()->user()->hasRole('Admin'))
-          <span class="text-muted">Bienvenue, {{ auth()->user()->prenom }}</span>
+          <span class="text-muted">Bienvenue, <strong>{{ auth()->user()->prenom }}</strong></span>
         @else
-          <span class="text-muted">Bienvenue, {{ auth()->user()->nom }}</span>
+          <span class="text-muted">Bienvenue, <strong>{{ auth()->user()->name }}</strong></span>
         @endif
       </div>
 
@@ -160,24 +160,29 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>1</td>
-                  <td>Salle A</td>
-                  <td>Dupont</td>
-                  <td>2026-04-20</td>
-                  <td>09:00 - 11:00</td>
-                  <td><span class="badge bg-success">Confirmée</span></td>
-                </tr>
-                <tr>
-                  <td>2</td>
-                  <td>Salle B</td>
-                  <td>Martin</td>
-                  <td>2026-04-19</td>
-                  <td>14:00 - 16:00</td>
-                  <td><span class="badge bg-warning text-dark">En attente</span></td>
-                </tr>
-                <!-- Ajoute d'autres lignes dynamiquement depuis ton contrôleur -->
-              </tbody>
+            @forelse ($recentReservations as $reservation)
+    <tr>
+      <td>{{ $loop->iteration }}</td>
+      <td>{{ $reservation->salle->nom ?? '—' }}</td>
+      <td>{{ $reservation->user->prenom ?? $reservation->nom_demandeur ?? 'Inconnu' }}</td>
+      <td>{{ $reservation->reservation_date }}</td>
+      <td>{{ $reservation->start_time }} - {{ $reservation->end_time }}</td>
+      <td>
+        @if ($reservation->statut === 'confirmé')
+          <span class="badge bg-success">Confirmée</span>
+        @elseif ($reservation->statut === 'en attente')
+          <span class="badge bg-warning text-dark">En attente</span>
+        @else
+          <span class="badge bg-secondary">{{ ucfirst($reservation->statut) }}</span>
+        @endif
+      </td>
+    </tr>
+  @empty
+    <tr>
+      <td colspan="6" class="text-center">Aucune réservation récente</td>
+    </tr>
+  @endforelse
+</tbody>
             </table>
           </div>
         </div>

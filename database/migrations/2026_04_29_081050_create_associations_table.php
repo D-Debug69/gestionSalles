@@ -23,6 +23,7 @@ return new class extends Migration
     $table->string('adressePostaleA')->nullable();
     $table->string('email')->nullable();
     $table->string('recepisse')->nullable();
+    $table->string('caution')->nullable();
     $table->string('autorisationMairieA')->nullable();
     $table->string('documentForceA')->nullable();
     $table->timestamps();

@@ -11,11 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('reservation_salles', 'nom_demandeur')) {
-            Schema::table('reservation_salles', function (Blueprint $table) {
-                $table->string('nom_demandeur')->nullable()->after('nomSalle');
-            });
-        }
+        Schema::table('reservation_salles', function (Blueprint $table) {
+            $table->decimal('prix', 10, 2)->nullable()->after('otp');
+        });
     }
 
     /**
@@ -24,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('reservation_salles', function (Blueprint $table) {
-            $table->dropColumn('nom_demandeur');
+            $table->dropColumn('prix');
         });
     }
 };

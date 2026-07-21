@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('reservation_salles', function (Blueprint $table) {
         $table->id();
-        $table->string('statut')->default('pending');
+        $table->string('statut')->default('en attente');
          $table->foreignId('user_id')->nullable()->onDelete('cascade');
         $table->string('nomSalle')->nullable();
         $table->timestamp('dateInscription')->nullable();
